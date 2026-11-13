@@ -1,0 +1,28 @@
+{
+  "@generated": "from tables/spells.csv @ sha256:c0e421e826a8ff37c6bfaedcc7e41c08b0709f532074afaa07af9357caf53ef9",
+  "id": "spell_ep1_tuciyin",
+  "element": "tu",
+  "required_technique": "tech_houtu_gong",
+  "cost_key": "medium",
+  "cost_qi": 18,
+  "cooldown_key": "medium",
+  "cooldown_sec": 4.0,
+  "damage_formula_key": "formula_pierce",
+  "damage_formula": {
+    "base": 4,
+    "scale": "realm_coeff",
+    "pen": 0.5
+  },
+  "projectile": {
+    "speed": 1.0,
+    "gravity": 0.02,
+    "range": 22.0,
+    "pierce_count": 1
+  },
+  "aoe_radius_blocks": null,
+  "effects": null,
+  "price": {
+    "item_id": "item_lingshi",
+    "count": 55
+  }
+}

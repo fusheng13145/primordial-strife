@@ -1,0 +1,24 @@
+{
+  "@generated": "from tables/spells.csv @ sha256:c0e421e826a8ff37c6bfaedcc7e41c08b0709f532074afaa07af9357caf53ef9",
+  "id": "spell_ep1_mufeng",
+  "element": "mu",
+  "required_technique": "tech_qingxin_jue",
+  "cost_key": "light",
+  "cost_qi": 6,
+  "cooldown_key": "light",
+  "cooldown_sec": 1.0,
+  "damage_formula_key": "formula_basic",
+  "damage_formula": {
+    "base": 6,
+    "scale": "realm_coeff"
+  },
+  "projectile": {
+    "speed": 0.9,
+    "gravity": 0.05,
+    "range": 18.0,
+    "pierce_count": 0
+  },
+  "aoe_radius_blocks": null,
+  "effects": null,
+  "price": null
+}
