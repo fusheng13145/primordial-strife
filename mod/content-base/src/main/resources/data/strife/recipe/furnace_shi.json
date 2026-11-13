@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SL"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_bricks"
+    },
+    "L": {
+      "item": "strife:item_lingshi"
+    }
+  },
+  "result": {
+    "id": "strife:block_furnace_shi",
+    "count": 1
+  }
+}

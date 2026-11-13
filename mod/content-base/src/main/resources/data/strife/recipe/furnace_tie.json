@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SI",
+    "LI"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_bricks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "strife:item_lingshi"
+    }
+  },
+  "result": {
+    "id": "strife:block_furnace_tie",
+    "count": 1
+  }
+}
