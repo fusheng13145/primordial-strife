@@ -51,6 +51,17 @@ public final class StrifeItems {
     public static final DeferredHolder<Item, Item> PILL_PEIYUAN = registerPill("pill_peiyuan");
     public static final DeferredHolder<Item, Item> PILL_YANSHOU = registerPill("pill_yanshou");
     public static final DeferredHolder<Item, Item> PILL_XUANYU = registerPill("pill_xuanyu");
+    public static final DeferredHolder<Item, Item> PILL_NINGSHEN = registerPill("pill_ningshen");
+    public static final DeferredHolder<Item, Item> PILL_HUICHUN = registerPill("pill_huichun");
+    public static final DeferredHolder<Item, Item> PILL_LIAOSHANG = registerPill("pill_liaoshang");
+    public static final DeferredHolder<Item, Item> PILL_BAOXUE = registerPill("pill_baoxue");
+    public static final DeferredHolder<Item, Item> PILL_JINGANG = registerPill("pill_jingang");
+    public static final DeferredHolder<Item, Item> PILL_JIFENG = registerPill("pill_jifeng");
+    public static final DeferredHolder<Item, Item> PILL_JIEDU = registerPill("pill_jiedu");
+    public static final DeferredHolder<Item, Item> PILL_POJING = registerPill("pill_pojing");
+    public static final DeferredHolder<Item, Item> PILL_WENYUAN = registerPill("pill_wenyuan");
+    public static final DeferredHolder<Item, Item> PILL_WUGOU = registerPill("pill_wugou");
+    public static final DeferredHolder<Item, Item> PILL_XISUI = registerPill("pill_xisui");
 
     /** 《修真入门》（P1-21，D12）：右键开客户端面板（经 GuideUiBridge；无 clientfx 时静默，命令通道兜底）。 */
     public static final DeferredHolder<Item, Item> GUIDE_INTRO =
