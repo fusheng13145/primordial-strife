@@ -12,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,6 +48,8 @@ public final class StrifeProduction {
         BlackMarketBlocks.BLOCKS.register(modEventBus);
         BlackMarketBlocks.ITEMS.register(modEventBus);
         BlackMarketPlacer.register();
+        // 创造栏自动发现：namespace 过滤 → 所有 strife 物品/方块进原版"原材料"标签页（零维护——新物品自动出现）
+        modEventBus.addListener(this::addCreativeItems);
         com.strife.core.net.StrifeIntents.register(
                 com.strife.core.net.IntentRateLimiter.BLACKMARKET,
                 invocation -> {
@@ -135,6 +138,22 @@ public final class StrifeProduction {
                                                 .getString(
                                                         com.strife.core.StrifeUiBridge.Keys.PILL)));
         LOGGER.info("strife production wired cultivation factor: pill=consumable buffs");
+    }
+
+    /**
+     * 创造栏自动发现（2026-11-11）：遍历原版物品注册表，把所有 strife 命名空间的物品/方块 进 原版"原材料"标签页。
+     * 零维护——新注册的物品自动出现在创造栏（不需要手动列表）；组织分类留待条目数超 50 后再拆自定义标签页。
+     */
+    private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() != net.minecraft.world.item.CreativeModeTabs.INGREDIENTS) {
+            return;
+        }
+        for (var entry : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(entry);
+            if (key != null && key.getNamespace().equals(com.strife.core.StrifeMod.MOD_ID)) {
+                event.accept(entry);
+            }
+        }
     }
 
     /** {@code /strife craft pill|artifact <id>}：统一配方机的兜底命令（03 §9）。 */
