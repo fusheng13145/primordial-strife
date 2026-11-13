@@ -262,7 +262,7 @@ upper_qi_max: 3.00
 miji_qi_min: 2.50      # 秘境灵气浓度（H4 最小实装 [拟]）：浓于上界——幽冥暗域"灵气浓郁而危险"（妖兽密度配套）
 miji_qi_max: 3.50
 beast_loot_rolls: 3
-herb_grass_drop_prob: { item_ningxu: 0.12, item_duanxue: 0.05, item_hanshi_cao: 0.03, item_zijin_hua: 0.03, item_baiyu_guo: 0.03, item_qingxin_lan: 0.03, item_yaodan: 0.01 }
+herb_grass_drop_prob: { item_ningxu: 0.12, item_duanxue: 0.05, item_hanshi_cao: 0.03, item_zijin_hua: 0.03, item_baiyu_guo: 0.03, item_qingxin_lan: 0.03, item_yaodan: 0.01, item_yuejian: 0.04 }   # 月见草 4%（多丹方基础材料，[拟]）
 secret_realm_herb_drop_prob: { item_tianguo: 0.04, item_xuelian: 0.06, item_yaodan: 0.02, item_longxue: 0.05 }   # 秘境灵草：仅 miji_realm 生效（mat_* source: secret_realm 的落地，[拟]）
 
 fires_crystal_cooldown_sec: 60   # 上界灵晶引导异火的同玩家冷却（服务端内存态，重启即清 [拟]）

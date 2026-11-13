@@ -1,5 +1,5 @@
 {
-  "@generated": "from content/NUMBERS.md @ sha256:dc1e150ec8fbdec76239fad98a01c943bd684f387d7a9a87d03b252ad3670a1d",
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
   "id": "world_rules",
   "world": {
     "ambient_qi_min": 0.5,
@@ -23,7 +23,8 @@
     "item_zijin_hua": 0.03,
     "item_baiyu_guo": 0.03,
     "item_qingxin_lan": 0.03,
-    "item_yaodan": 0.01
+    "item_yaodan": 0.01,
+    "item_yuejian": 0.04
   },
     "secret_realm_herb_drop_prob": {
     "item_tianguo": 0.04,

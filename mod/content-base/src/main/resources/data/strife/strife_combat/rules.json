@@ -1,5 +1,5 @@
 {
-  "@generated": "from content/NUMBERS.md @ sha256:dc1e150ec8fbdec76239fad98a01c943bd684f387d7a9a87d03b252ad3670a1d",
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
   "id": "combat_rules",
   "combat": {
     "realm_coeff": {
