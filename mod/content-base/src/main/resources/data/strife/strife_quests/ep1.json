@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/quests_ep1.csv @ sha256:fbf0e78f16326f642ad95df81d82371556b2594f95df102f5440ee37468482cb",
+  "@generated": "from tables/quests_ep1.csv @ sha256:feb24892f9d5765be3e887614760a99c674ba1d468fe7eb4ec192dd243a51069",
   "id": "quest_ep1_market_intro_01",
   "chapter": "ep1",
   "quests": [
@@ -67,6 +67,12 @@
     "id": "item_lingshi",
     "count": 6,
     "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_duanhu_gong",
+    "count": null,
+    "unlock_key": null
   }
   ],
     "reputation_delta": null,
@@ -99,6 +105,12 @@
     "type": "item",
     "id": "item_lingshi",
     "count": 10,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_jinsha_jue",
+    "count": null,
     "unlock_key": null
   }
   ],
@@ -137,6 +149,12 @@
     {
     "type": "flag",
     "id": "fac_yuelai:ep1:famous",
+    "count": null,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_houtu_gong",
     "count": null,
     "unlock_key": null
   }

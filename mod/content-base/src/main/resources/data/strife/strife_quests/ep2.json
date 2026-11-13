@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/quests_ep2.csv @ sha256:cd55f5d2efcfbc53970f0a6ed6f92e7531c57f65144a2a8d55610fd35c17cb8c",
+  "@generated": "from tables/quests_ep2.csv @ sha256:315d3efa25703b2dca96d1cc268c8e42325dcad5a783ec6453f2e9748331c7d2",
   "id": "quest_ep2_trial_entry_01",
   "chapter": "ep2",
   "quests": [
@@ -71,6 +71,12 @@
     {
     "type": "flag",
     "id": "fac_yuelai:ep2:trial_courage",
+    "count": null,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_xuanyu_jue",
     "count": null,
     "unlock_key": null
   }
@@ -161,6 +167,12 @@
     "id": "fac_yuelai:ep2:trial_will",
     "count": null,
     "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_renshui_zhenjie",
+    "count": null,
+    "unlock_key": null
   }
   ],
     "reputation_delta": [
@@ -220,6 +232,12 @@
     "id": "fac_yuelai:ep2:heir_apparent",
     "count": null,
     "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_wanjian_gui",
+    "count": null,
+    "unlock_key": null
   }
   ],
     "reputation_delta": [
@@ -263,6 +281,12 @@
     "type": "item",
     "id": "item_lingshi",
     "count": 10,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_shengmu_jue",
+    "count": null,
     "unlock_key": null
   }
   ],
@@ -358,6 +382,12 @@
     "type": "item",
     "id": "item_lingshi",
     "count": 25,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_taixu_zhenjie",
+    "count": null,
     "unlock_key": null
   }
   ],
