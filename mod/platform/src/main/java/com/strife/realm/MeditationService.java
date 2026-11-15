@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -105,6 +106,18 @@ public final class MeditationService {
                     player,
                     Component.translatable("msg.strife.enlightenment", bonusQi)
                             .withStyle(ChatFormatting.LIGHT_PURPLE));
+            // 顿悟特效：金色粒子爆发（一次性，与修炼常规粒子区分）
+            player.serverLevel()
+                    .sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.END_ROD,
+                            player.getX(),
+                            player.getY() + 1.5,
+                            player.getZ(),
+                            20,
+                            0.6,
+                            0.8,
+                            0.6,
+                            0.08);
         }
         final int finalQi = applied.qi() + bonusQi;
         return CultivationHandler.write(
@@ -167,6 +180,55 @@ public final class MeditationService {
         double dy = player.getY() - previous.y();
         double dz = player.getZ() - previous.z();
         return dx * dx + dy * dy + dz * dz > thresholdSqr;
+    }
+
+    /**
+     * 修炼特效（修仙世界感批，[拟]）：打坐中每秒在身周放一撮灵气粒子（服务端 sendParticles）—— 粒子颜色随灵根首元素变化（金=白/木=绿/水=蓝/火=橙/土=棕）。
+     * 打坐是修仙世界的核心动作，没有视觉反馈的话玩家分不清"在打坐"和"站着不动"。
+     *
+     * <p>位掩码取首元素（{@code spiritrootElements & 1 << elementBit}）——多灵根只展示第一关联元素的粒子。
+     */
+    static void meditationVisual(ServerPlayer player, StrifeData data, ServerLevel level) {
+        // 五行元素 → 原版粒子（vanilla 粒子色即五元素色：红=火/绿=木/蓝=水/黄=金/棕=土——用 dust 调精确色）
+        int mask = data.spiritrootElements();
+        var particle = net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT;
+        float r = 0.7f, g = 0.7f, b = 0.9f;
+        if ((mask & 0x01) != 0) {
+            particle = net.minecraft.core.particles.ParticleTypes.WAX_ON;
+            r = 1.0f;
+            g = 1.0f;
+            b = 0.8f;
+        } else if ((mask & 0x02) != 0) {
+            particle = net.minecraft.core.particles.ParticleTypes.COMPOSTER;
+            r = 0.3f;
+            g = 0.9f;
+            b = 0.3f;
+        } else if ((mask & 0x04) != 0) {
+            particle = net.minecraft.core.particles.ParticleTypes.BUBBLE_POP;
+            r = 0.3f;
+            g = 0.5f;
+            b = 1.0f;
+        } else if ((mask & 0x08) != 0) {
+            particle = net.minecraft.core.particles.ParticleTypes.FLAME;
+            r = 1.0f;
+            g = 0.5f;
+            b = 0.1f;
+        } else if ((mask & 0x10) != 0) {
+            particle = net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE;
+            r = 0.6f;
+            g = 0.5f;
+            b = 0.3f;
+        }
+        level.sendParticles(
+                particle,
+                player.getX(),
+                player.getY() + 1.0,
+                player.getZ(),
+                6,
+                0.5,
+                0.8,
+                0.5,
+                0.02);
     }
 
     /** 登录收尾：残留会话停止（不结算不清冷却——离线不计修为），位移基准清空。 */

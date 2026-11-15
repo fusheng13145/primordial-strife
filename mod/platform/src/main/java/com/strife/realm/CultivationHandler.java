@@ -112,6 +112,10 @@ public final class CultivationHandler {
                 RealmEvents.postSit(player, tables.rules().meditationTickIntervalTicks());
                 data = MeditationService.settle(player, data, active, tables, now);
             }
+            if (now % StrifeTime.TICKS_PER_SECOND == 0L) {
+                // 修炼特效（[拟]）：打坐中每秒灵气粒子（随灵根元素着色）
+                MeditationService.meditationVisual(player, data, player.serverLevel());
+            }
         }
     }
 
