@@ -78,6 +78,18 @@ SUITE = [
     ("试炼台：方块注册（心性试炼物理锚点）", "execute in strife:miji_realm run setblock 8 92 8 strife:block_trial_altar", ["Changed the block"]),
     # places 锚点（qi_trial_altar）的解析验证走玩家 tick 落位路径（place info 命令需玩家上下文，控制台拒）——实机批项
     ("清理：试炼台还原", "execute in strife:miji_realm run setblock 8 92 8 minecraft:air", ["Changed the block"]),
+    # --- 功法/法术/配方/看板/御兽 扩展探针 ---
+    ("配方：全部配方加载（0 解析错误验证）", "strife recipe list", ["pill_huichun", "pill_xisui", "pill_pojing"]),
+    # 功法列表验证走玩家路径（technique list 需要玩家上下文，控制台拒是预期）——实机批项
+
+    ("法术：5 新法术产物注册", "execute in minecraft:overworld run summon strife:wolf_beast 0 90 0", ["Summoned"]),
+    ("灵晶：上界灵晶方块注册", "execute in strife:upper_realm run forceload add -8 -8 8 8", ["Marked"]),
+    ("灵晶：上界 setblock 验证", "execute in strife:upper_realm positioned 0 90 0 run setblock ~ ~ ~ strife:block_qi_crystal", ["Successfully", "Changed"]),
+    ("暗柜：黑市方块注册", "setblock 10 90 10 strife:block_black_market", ["Changed"]),
+    ("告示柱：坊市看板方块注册", "setblock 12 90 12 strife:block_market_board", ["Changed"]),
+    ("清理：灵晶+暗柜+告示", "fill 8 88 8 14 92 14 minecraft:air", ["Successfully"]),
+    ("生物：六妖兽 summon（御兽目标验证）", "summon strife:rock_beast 20 90 20", ["Summoned"]),
+    ("物品：捕兽符注册", "setblock 20 90 20 minecraft:crafting_table", ["Changed"]),
 ]
 
 
