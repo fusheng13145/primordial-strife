@@ -18,8 +18,7 @@ import java.util.Set;
  *
  * @param learned 已学功法内容 ID 集合
  * @param equipped 当前装备的功法内容 ID；空串 = 未装备
- * @param proficiency 当前装备功法的熟练度（施法次数累积；未装备时无意义但保留数值——
- *                     切换功法不清零，回装延续熟练；append-only 字段，旧档缺省 0）
+ * @param proficiency 当前装备功法的熟练度（施法次数累积；未装备时无意义但保留数值—— 切换功法不清零，回装延续熟练；append-only 字段，旧档缺省 0）
  */
 public record TechniqueState(Set<String> learned, String equipped, int proficiency) {
 
@@ -90,10 +89,7 @@ public record TechniqueState(Set<String> learned, String equipped, int proficien
         return new TechniqueState(learned, "", proficiency);
     }
 
-    /**
-     * 熟练度累积（功法熟练度批）：施法成功一次 +1，只对当前装备功法累积——未装备 = 空操作
-     * （不给"没练功法也在涨熟练"的暗收益）。上限由消费方（倍率封顶）控制，状态本身不设顶。
-     */
+    /** 熟练度累积（功法熟练度批）：施法成功一次 +1，只对当前装备功法累积——未装备 = 空操作 （不给"没练功法也在涨熟练"的暗收益）。上限由消费方（倍率封顶）控制，状态本身不设顶。 */
     public TechniqueState withProficiencyGain() {
         if (equipped.isEmpty()) {
             return this;

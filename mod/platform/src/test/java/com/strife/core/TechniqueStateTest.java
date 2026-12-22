@@ -128,7 +128,8 @@ class TechniqueStateTest {
         list.add(net.minecraft.nbt.StringTag.valueOf("t1"));
         tag.put("learned", list);
         var decoded =
-                TechniqueState.CODEC.decode(net.minecraft.nbt.NbtOps.INSTANCE, tag)
+                TechniqueState.CODEC
+                        .decode(net.minecraft.nbt.NbtOps.INSTANCE, tag)
                         .result()
                         .map(com.mojang.datafixers.util.Pair::getFirst)
                         .orElseThrow();

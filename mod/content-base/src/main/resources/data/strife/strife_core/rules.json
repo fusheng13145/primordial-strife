@@ -1,5 +1,5 @@
 {
-  "@generated": "from content/NUMBERS.md @ sha256:245f526a9d723cfee81c3b2254af83f2ebbfe25923acc2f058705c5f7bdab11f",
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
   "id": "core_rules",
   "limits": {
     "growth_ratio_min": 1.8,

@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/techniques.csv @ sha256:6714e4bf379dcbe746d25138b732565d50a132b8730e71b6b4e03e3242a82fe0",
+  "@generated": "from tables/techniques.csv @ sha256:919e49af5ddc045ce6723635b3d7d69365ffca1c36e5983ea364ba134c39ff99",
   "id": "tech_xuanyu_jue",
   "grade": "xuan",
   "element": "jin",
