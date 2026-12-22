@@ -69,13 +69,15 @@ public final class TrialSessions {
                     false);
             return;
         }
-        if (TrialMath.isWaveTick(elapsed)) {
+        long targetSeconds = QuestAdapter.activeSurviveTarget(player, TrialMath.TARGET_SECONDS);
+        if (TrialMath.isWaveTick(elapsed, targetSeconds)) {
             spawnWave(level, session.altar());
-            player.displayClientMessage(Component.literal("✦ 心魔来袭——" + elapsed + "/120 秒"), false);
+            player.displayClientMessage(
+                    Component.literal("✦ 心魔来袭——" + elapsed + "/" + targetSeconds + " 秒"), false);
         }
-        // reportAndSync 是私有推进口——公开面 interact(=1 次) 恰是"1 秒 1 进度"的语义
+        // interact(=1 次) 恰是"1 秒 1 进度"的语义；仅对当前可推进的 SURVIVE 目标记账
         QuestAdapter.interact(player, QuestBook.ObjectiveType.SURVIVE, null);
-        if (elapsed >= TrialMath.TARGET_SECONDS) {
+        if (elapsed >= targetSeconds) {
             ACTIVE.remove(player.getUUID());
             player.displayClientMessage(
                     Component.literal("✦ 心性试炼圆满——不动如山，传承认你")

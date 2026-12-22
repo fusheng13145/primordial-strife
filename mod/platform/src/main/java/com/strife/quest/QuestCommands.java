@@ -79,7 +79,12 @@ public final class QuestCommands {
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         String target = StringArgumentType.getString(context, "npc");
-        QuestAdapter.interact(player, type, target);
+        boolean advanced = QuestAdapter.interact(player, type, target);
+        if (!advanced) {
+            context.getSource()
+                    .sendFailure(Component.literal("当前没有可推进的对应目标：" + target + "（请确认任务已解锁且尚未完成）"));
+            return 0;
+        }
         context.getSource()
                 .sendSuccess(
                         () ->

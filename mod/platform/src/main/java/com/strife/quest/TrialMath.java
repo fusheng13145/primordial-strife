@@ -5,11 +5,11 @@ import net.minecraft.core.BlockPos;
 /**
  * 心性试炼的纯数学（试炼台批）：坚守时长、离台判定、心魔来袭节奏——零世界访问，用例直钉。
  *
- * <p>quest_ep2_trial_will_01 的目标计数 = 120（SURVIVE 秒）。台上每秒 report 1，120 次后任务由既有完成链收束。
+ * <p>默认坚守时长 {@value #TARGET_SECONDS} 秒（EP2 试炼），第一章试炼任务要求 180 秒时由会话按玩家当前可用 SURVIVE 目标动态取时长。
  */
 public final class TrialMath {
 
-    /** 坚守目标（SURVIVE 目标计数，pills 表口径一致）。 */
+    /** 默认坚守目标（无可用 SURVIVE 任务时的兜底时长）。 */
     public static final int TARGET_SECONDS = 120;
 
     /** 离台判定半径（方块）。 */
@@ -32,10 +32,15 @@ public final class TrialMath {
         return dx * dx + dz * dz > RADIUS * RADIUS;
     }
 
-    /** 该秒是否为心魔来袭节拍（每 WAVE_INTERVAL_SECONDS 一次；开局不袭，圆满秒也不再袭）。 */
+    /** 该秒是否为心魔来袭节拍（默认 120 秒口径，保留给既有调用与用例）。 */
     public static boolean isWaveTick(long elapsedSeconds) {
+        return isWaveTick(elapsedSeconds, TARGET_SECONDS);
+    }
+
+    /** 该秒是否为心魔来袭节拍（按当前会话目标秒数 targetSeconds 判定圆满截止）。 */
+    public static boolean isWaveTick(long elapsedSeconds, long targetSeconds) {
         return elapsedSeconds > 0
-                && elapsedSeconds < TARGET_SECONDS
+                && elapsedSeconds < Math.max(1L, targetSeconds)
                 && elapsedSeconds % WAVE_INTERVAL_SECONDS == 0;
     }
 }

@@ -11,6 +11,7 @@ import com.strife.realm.BreakthroughMath;
 import com.strife.realm.RealmEvents;
 import com.strife.realm.RealmTables;
 import com.strife.realm.UnlockBits;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,8 +38,8 @@ import net.minecraft.world.item.ItemStack;
  * 整体写回；这条"读-改-写"链对玩家是串行的（服务端主线程），不存在并发写丢。
  *
  * <p>序章 #1（talk npc_qingshi_zhizhi）由世界 NPC 对话结束事件推进（tables/npcs.csv 摆位， NpcPlacementSpawner 生成）；其余
- * talk/deliver 节点用 {@code /strife quest talk|deliver <npc>} 交互（交付 UI 属 M3/M4）。击杀口径：任意生物（妖兽实体与专属掉落是
- * M2）。
+ * talk/deliver 节点除真实对话/交付外也保留 {@code /strife quest talk|deliver <npc>} 兜底交互。击杀口径：仅敌对生物 （{@link
+ * Enemy}，含本模组妖兽），按精确实体 ID 与通用目标（null）各推进一次，击杀家畜不再算猎妖。
  *
  * <p>2026-11-06 起章簿不再只读序章：{@code strife_quests/*.json} 全部装载进 {@link QuestBooks}（序章固定第一，ch1 / ep1 /
  * ep2 按章 id 排序）。此前只有 {@code prologue.json} 被加载，其余章节的任务在游戏里既不推进也不上追踪条——产物与单测都在，运行时却是死的。
@@ -63,6 +66,8 @@ public final class QuestAdapter implements RewardSink {
 
     // ===== 事件入口（StrifeQuest 入口构造时注册；realm 事件经 RealmEvents 下游订阅） =====
 
+    private static volatile List<ReachRegions.Region> reachRegionsCache;
+
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QuestAdapter::onRealmSit);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
@@ -70,6 +75,8 @@ public final class QuestAdapter implements RewardSink {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QuestAdapter::onPlayerJoin);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QuestAdapter::onLivingDeath);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QuestAdapter::onItemPickup);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                QuestAdapter::onPlayerTickReach);
     }
 
     private static void onRealmSit(RealmEvents.SitMeditated event) {
@@ -93,12 +100,44 @@ public final class QuestAdapter implements RewardSink {
         }
     }
 
-    /** 击杀推进（序章 #7 kill×3；MVP 口径：任意生物死亡且凶手为玩家即计——妖兽实体是 M2，占位口径）。 */
+    /**
+     * 击杀推进：只认敌对生物（含 {@code StrifeMonster} 继承的 Monster/Enemy 链），击杀家畜不再冒充猎妖。 同时上报精确实体 ID 与通用目标
+     * null——{@code targetsMatch} 对单条目标严格等值匹配，因此同一目标不会被重复计两次。
+     */
     private static void onLivingDeath(
             net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer player
-                && !player.level().isClientSide) {
-            adapter(player).reportAndSync(QuestBook.ObjectiveType.KILL, null, 1);
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)
+                || player.level().isClientSide) {
+            return;
+        }
+        LivingEntity victim = event.getEntity();
+        if (!(victim instanceof Enemy)) {
+            return;
+        }
+        String entityKey = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        QuestAdapter instance = adapter(player);
+        instance.reportAndSync(QuestBook.ObjectiveType.KILL, entityKey, 1);
+        instance.reportAndSync(QuestBook.ObjectiveType.KILL, null, 1);
+    }
+
+    /** REACH 推进：每秒检测玩家是否进入地点产物（strife_places）的水平半径，幂等推进可用 REACH 目标。 */
+    private static void onPlayerTickReach(
+            net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.level().isClientSide
+                || player.tickCount % 20 != 0) {
+            return;
+        }
+        List<ReachRegions.Region> regions = reachRegionsCache;
+        if (regions == null) {
+            regions = ReachRegions.load(player.server.getResourceManager());
+            reachRegionsCache = regions;
+        }
+        String dim = player.level().dimension().location().toString();
+        QuestAdapter instance = adapter(player);
+        for (String placeId :
+                ReachRegions.matchingIds(regions, dim, player.getX(), player.getZ())) {
+            instance.reportIfProgressable(QuestBook.ObjectiveType.REACH, placeId, 1L);
         }
     }
 
@@ -147,9 +186,67 @@ public final class QuestAdapter implements RewardSink {
         save();
     }
 
-    /** {@code /strife quest talk|deliver} 的落地：一次面向目标 NPC 的交互事件（target 按内容 ID 全等匹配）。 */
-    public static void interact(ServerPlayer player, QuestBook.ObjectiveType type, String target) {
-        adapter(player).reportAndSync(type, target, 1);
+    /**
+     * {@code /strife quest talk|deliver} 的兜底落地：一次面向目标 NPC 的交互事件。仅当确实存在可推进目标时才推进并写档，
+     * 返回是否发生了有效推进（避免命令对无关目标假报成功）。
+     */
+    public static boolean interact(
+            ServerPlayer player, QuestBook.ObjectiveType type, String target) {
+        return adapter(player).reportIfProgressable(type, target, 1L);
+    }
+
+    private boolean reportIfProgressable(QuestBook.ObjectiveType type, String target, long amount) {
+        ConditionExpression.Context ctx = dslContext();
+        for (QuestBook book : books(player.server).books()) {
+            if (book.hasProgressableObjective(type, target, state, ctx)) {
+                reportAndSync(type, target, amount);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 玩家当前可用 SURVIVE 目标的最大持续秒数；无可用 SURVIVE 任务时回落到默认时长。 */
+    public static long activeSurviveTarget(ServerPlayer player, long fallbackSeconds) {
+        QuestAdapter instance = adapter(player);
+        ConditionExpression.Context ctx = instance.dslContext();
+        long max = 0L;
+        for (QuestBook book : books(player.server).books()) {
+            for (QuestBook.ObjectiveTarget t :
+                    book.availableObjectives(
+                            QuestBook.ObjectiveType.SURVIVE, instance.state, ctx)) {
+                max = Math.max(max, t.count());
+            }
+        }
+        return max > 0 ? max : fallbackSeconds;
+    }
+
+    /** 某类目标（如指向某 NPC 的 TALK/DELIVER）当前可推进的章节列表（按序章优先、章号排序去重）。 */
+    public static List<String> activeObjectiveChapters(
+            ServerPlayer player, QuestBook.ObjectiveType type, String target) {
+        QuestAdapter instance = adapter(player);
+        ConditionExpression.Context ctx = instance.dslContext();
+        List<String> chapters = new ArrayList<>();
+        for (QuestBook book : books(player.server).books()) {
+            if (book.hasProgressableObjective(type, target, instance.state, ctx)
+                    && !chapters.contains(book.chapter())) {
+                chapters.add(book.chapter());
+            }
+        }
+        return chapters;
+    }
+
+    /** 当前存在任意可推进任务的章节列表（按优先级顺序：序章优先、其余按章 id 字典序）。 */
+    public static List<String> activeChapters(ServerPlayer player) {
+        QuestAdapter instance = adapter(player);
+        ConditionExpression.Context ctx = instance.dslContext();
+        List<String> chapters = new ArrayList<>();
+        for (QuestBook book : books(player.server).books()) {
+            if (!book.availableQuests(instance.state, ctx).isEmpty()) {
+                chapters.add(book.chapter());
+            }
+        }
+        return chapters;
     }
 
     /** {@code /strife quest status} 的落地：任务一览（状态 + 目标进度），供命令与后续面板消费。 */

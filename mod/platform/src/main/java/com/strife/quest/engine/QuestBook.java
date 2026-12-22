@@ -96,6 +96,9 @@ public final class QuestBook {
     /** 一条库存对账补报计划（装配层把它转成一次 COLLECT report 事件）。 */
     public record CollectDelta(String questId, String target, long amount) {}
 
+    /** 当前可推进任务上的某类目标摘要（只读，供区域检测与对话选树查询）。 */
+    public record ObjectiveTarget(ObjectiveType type, String target, long count) {}
+
     private final String chapter;
     private final String entryId;
     private final Map<String, QuestSpec> quests = new LinkedHashMap<>();
@@ -317,6 +320,44 @@ public final class QuestBook {
             }
         }
         return available;
+    }
+
+    /** 当前未完成且可推进的某类目标（按任务声明顺序、去重）。 */
+    public List<ObjectiveTarget> availableObjectives(
+            ObjectiveType type, QuestState state, ConditionExpression.Context dslContext) {
+        List<ObjectiveTarget> result = new ArrayList<>();
+        for (QuestSpec quest : quests.values()) {
+            if (state.completed(quest.id()) || !isAvailable(state, quest.id(), dslContext)) {
+                continue;
+            }
+            for (ObjectiveSpec objective : quest.objectives()) {
+                if (objective.type() == type) {
+                    result.add(new ObjectiveTarget(type, objective.target(), objective.count()));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** 是否还有可推进的匹配目标（供周期上报在调用前避免无意义的写档/同步）。 */
+    public boolean hasProgressableObjective(
+            ObjectiveType type,
+            String target,
+            QuestState state,
+            ConditionExpression.Context dslContext) {
+        for (QuestSpec quest : quests.values()) {
+            if (state.completed(quest.id()) || !isAvailable(state, quest.id(), dslContext)) {
+                continue;
+            }
+            for (ObjectiveSpec objective : quest.objectives()) {
+                if (objective.type() == type
+                        && targetsMatch(target, objective.target())
+                        && state.progress(quest.id(), objective.id()) < objective.count()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** 追踪条上的一个必做目标（进度已按 count 封顶）。 */
