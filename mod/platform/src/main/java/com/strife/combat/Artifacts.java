@@ -128,7 +128,7 @@ public final class Artifacts {
         if (spec == null) {
             return Rejection.UNKNOWN_SPELL;
         }
-        if (!spec.isProjectile()) {
+        if (!spec.isProjectile() && spec.aoeRadiusBlocks() <= 0) {
             return Rejection.NO_EFFECT;
         }
         if (qi < spec.costQi()) {
@@ -178,7 +178,8 @@ public final class Artifacts {
         if (spec == null) {
             return; // check() 已覆盖 UNKNOWN_SPELL，这里只收窄类型
         }
-        if (player.level() instanceof ServerLevel level
+        if (spec.isProjectile()
+                && player.level() instanceof ServerLevel level
                 && Spells.countAlive(level) >= SpellProjectile.MAX_ALIVE) {
             player.displayClientMessage(Component.literal("（灵气扰动过强，法宝暂无法激发）"), true);
             return;
@@ -213,7 +214,7 @@ public final class Artifacts {
             case NO_ACTIVE_SKILL -> "此法宝无主动之能";
             case NOT_UNLOCKED -> "尚未领悟法宝御使之法（金丹解锁）";
             case UNKNOWN_SPELL -> "法宝主动技能缺失";
-            case NO_EFFECT -> "该法宝主动技能尚无弹道形态";
+            case NO_EFFECT -> "该法宝主动技能尚无可用效果形态";
             case NOT_ENOUGH_QI -> "修为不足（现有 " + qi + "，需 " + spec.costQi() + "）";
             case ARTIFACT_ON_COOLDOWN -> "法宝尚在冷却";
             case SPELL_ON_COOLDOWN -> "该法术尚在冷却";

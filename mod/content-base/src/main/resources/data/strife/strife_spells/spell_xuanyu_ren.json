@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/spells.csv @ sha256:cf384b320e128808c0765af0acb3e08afb3f1b77cc234b87bbc265ab6ea8d77f",
+  "@generated": "from tables/spells.csv @ sha256:1c066e280d75b475ae62e57a63b6a43b64123174ffb51d3c9c24b5a2b0ecb421",
   "id": "spell_xuanyu_ren",
   "element": "jin",
   "required_technique": "tech_xuanyu_jue",

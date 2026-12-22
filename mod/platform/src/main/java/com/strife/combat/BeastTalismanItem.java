@@ -53,14 +53,18 @@ public final class BeastTalismanItem extends Item {
                     true);
             return InteractionResult.FAIL;
         }
-        // 灵宠上限：全加载实体扫描（驯服是一次性低频操作，成本可接受——Spells.countAlive 同款口径）
-        long owned =
-                serverLevel
-                        .getEntitiesOfClass(
-                                StrifeMonster.class,
-                                target.getBoundingBox().inflate(128),
-                                m -> player.getUUID().equals(m.ownerUuid()))
-                        .size();
+        // 灵宠上限：遍历全维度已加载区块（不再用 128 格半径漏算远处灵宠，也不用 ±512 固定原点盒）
+        long owned = 0;
+        for (net.minecraft.server.level.ServerLevel loaded :
+                serverLevel.getServer().getAllLevels()) {
+            owned +=
+                    loaded.getEntitiesOfClass(
+                                    StrifeMonster.class,
+                                    new net.minecraft.world.phys.AABB(
+                                            -3.0E7, -2048, -3.0E7, 3.0E7, 2048, 3.0E7),
+                                    m -> m.isTamed() && player.getUUID().equals(m.ownerUuid()))
+                            .size();
+        }
         if (owned >= MAX_PETS) {
             serverPlayer.displayClientMessage(
                     Component.literal("（灵宠已满（" + MAX_PETS + "）——御兽有数，贪多必失）"), true);

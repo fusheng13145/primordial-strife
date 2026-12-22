@@ -126,8 +126,7 @@ public final class Techniques {
                                 technique.declaredAffinity());
         // 功法熟练度批（[拟]）：施法累积 → 档位乘数（NUMBERS @@combat 三键，零字面量）
         double proficiencyMultiplier =
-                CombatTables.techniqueProficiency()
-                        .multiplierFor(data.techniques().proficiency());
+                CombatTables.techniqueProficiency().multiplierFor(data.techniques().proficiency());
         return technique.qiRateRatio() * affinity * proficiencyMultiplier;
     }
 
@@ -151,13 +150,21 @@ public final class Techniques {
                                 technique.elementMask(),
                                 data.spiritrootElements(),
                                 technique.declaredAffinity());
-        return new EquippedInfo(equipped, technique.qiRateRatio(), affinity);
+        double proficiencyMultiplier =
+                CombatTables.techniqueProficiency().multiplierFor(data.techniques().proficiency());
+        return new EquippedInfo(equipped, technique.qiRateRatio(), affinity, proficiencyMultiplier);
     }
 
-    /** 面板展示用：装备的功法 id + 倍率 + 亲和。 */
-    public record EquippedInfo(String techniqueId, double qiRateRatio, double affinity) {
+    /** 面板展示用：装备的功法 id + 品阶速率 + 亲和 + 熟练度倍率（乘积与 coefficient() 结算口径一致）。 */
+    public record EquippedInfo(
+            String techniqueId, double qiRateRatio, double affinity, double proficiencyMultiplier) {
+        /** 兼容 3 参构造（默认熟练度倍率 1）。 */
+        public EquippedInfo(String techniqueId, double qiRateRatio, double affinity) {
+            this(techniqueId, qiRateRatio, affinity, 1.0);
+        }
+
         public double product() {
-            return qiRateRatio * affinity;
+            return qiRateRatio * affinity * proficiencyMultiplier;
         }
     }
 

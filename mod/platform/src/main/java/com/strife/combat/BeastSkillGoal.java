@@ -29,6 +29,9 @@ public class BeastSkillGoal extends Goal {
     private final double damageMultiplier;
     private final BeastSkillTimeline timeline;
 
+    /** 起手锁定的预警圈中心（目标脚下位置）：12 刻蓄力是给玩家走出圈的时间，爆发落在真实预警圈内而非灵宠脚下。 */
+    private net.minecraft.world.phys.Vec3 skillCenter;
+
     public BeastSkillGoal(StrifeMonster mob) {
         this(mob, 80, 10.0, 2.5, 1.5);
     }
@@ -66,6 +69,7 @@ public class BeastSkillGoal extends Goal {
             return;
         }
         LivingEntity target = mob.getTarget();
+        skillCenter = target != null ? target.position() : mob.position();
         if (target != null) {
             mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
         }
@@ -76,7 +80,10 @@ public class BeastSkillGoal extends Goal {
     @Override
     public void tick() {
         switch (timeline.tick(mob.tickCount)) {
-            case CHARGING -> spawnChargeParticles();
+            case CHARGING -> {
+                spawnChargeParticles();
+                spawnGroundTelegraph();
+            }
             case RELEASE -> release();
             case IDLE -> {}
         }
@@ -91,42 +98,68 @@ public class BeastSkillGoal extends Goal {
     public void stop() {
         // 蓄力被打断：不释放、不进冷却（可立即重试）——原语义，由时序机保证。
         timeline.abort();
+        skillCenter = null;
     }
 
-    /** 蓄力结束：AOE 结算 + 占位粒子反馈；真结算才提交冷却（无目标=白蓄力，立即重试）。 */
+    /**
+     * 预警圈爆发：在起手锁定的 skillCenter 按 aoeRadius 结算 AOE（修复原先中距 2.5~10 格触发却在自身 2.5 格自爆、
+     * 远程目标根本吃不到伤害的问题）。灵宠爆发不伤玩家与同主灵宠，避免帮倒忙。
+     */
     private void release() {
-        LivingEntity target = mob.getTarget();
-        if (target == null) {
-            return;
-        }
+        net.minecraft.world.phys.Vec3 center = skillCenter != null ? skillCenter : mob.position();
         double dmg = mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * damageMultiplier;
-        AABB box = mob.getBoundingBox().inflate(aoeRadius);
+        AABB box = new AABB(center, center).inflate(aoeRadius);
+        boolean tamed = mob.isTamed();
+        java.util.UUID ownerId = mob.ownerUuid();
         if (mob.level() instanceof ServerLevel server) {
             for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box)) {
-                if (e != mob && e.isAlive()) {
+                java.util.UUID targetOwner =
+                        e instanceof StrifeMonster other ? other.ownerUuid() : null;
+                if (e != mob
+                        && e.isAlive()
+                        && isSkillTargetAffected(
+                                e instanceof Player, tamed, ownerId, targetOwner)) {
                     e.hurt(mob.damageSources().mobAttack(mob), (float) dmg);
                 }
             }
             server.sendParticles(
                     ParticleTypes.CLOUD,
-                    mob.getX(),
-                    mob.getY(0.6),
-                    mob.getZ(),
-                    12,
+                    center.x,
+                    center.y + 0.4,
+                    center.z,
+                    14,
                     aoeRadius * 0.5,
-                    0.4,
+                    0.3,
                     aoeRadius * 0.5,
                     0.05);
         }
+        skillCenter = null;
         timeline.commitCooldown(mob.tickCount);
     }
 
-    /** P1-10 预警：起手时对 AOE 范围内玩家的动作栏提示一次（服务端权威，客户端零改动）。 */
+    /** 纯函数友伤过滤：灵宠不炸玩家、不炸同主灵宠；野生妖兽照常炸圈内的玩家与敌对阵营。 */
+    static boolean isSkillTargetAffected(
+            boolean targetIsPlayer,
+            boolean mobTamed,
+            java.util.UUID mobOwner,
+            java.util.UUID targetOwner) {
+        if (targetIsPlayer) {
+            return !mobTamed;
+        }
+        return !mobTamed
+                || mobOwner == null
+                || targetOwner == null
+                || !mobOwner.equals(targetOwner);
+    }
+
+    /** P1-10 预警：起手时对真实预警圈内的玩家动作栏提示一次（圈外玩家不被误导刷屏）。 */
     private void warnNearbyPlayers() {
         if (mob.level() instanceof ServerLevel server) {
+            net.minecraft.world.phys.Vec3 center =
+                    skillCenter != null ? skillCenter : mob.position();
             for (Player p :
                     server.getEntitiesOfClass(
-                            Player.class, mob.getBoundingBox().inflate(aoeRadius))) {
+                            Player.class, new AABB(center, center).inflate(aoeRadius))) {
                 p.displayClientMessage(
                         Component.translatable("gui.strife.combat.beast_windup"), true);
             }
@@ -150,6 +183,22 @@ public class BeastSkillGoal extends Goal {
     }
 
     /** P1-10 预警：整个前摇期持续电火花（每拍一小撮，12 拍 = 可读的"要炸了"窗口）。 */
+    /** 预警期在预警圈地面洒电光点，让玩家看得见要炸的范围（不只是怪身上发光）。 */
+    private void spawnGroundTelegraph() {
+        if (mob.level() instanceof ServerLevel server && skillCenter != null) {
+            server.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK,
+                    skillCenter.x,
+                    skillCenter.y + 0.15,
+                    skillCenter.z,
+                    4,
+                    aoeRadius * 0.85,
+                    0.02,
+                    aoeRadius * 0.85,
+                    0.0);
+        }
+    }
+
     private void spawnChargeParticles() {
         if (mob.level() instanceof ServerLevel server) {
             server.sendParticles(

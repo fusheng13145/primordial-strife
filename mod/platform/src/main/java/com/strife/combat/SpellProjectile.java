@@ -13,6 +13,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +47,9 @@ public class SpellProjectile extends Projectile
     private Vec3 origin = Vec3.ZERO;
     private String spellId = "";
     private String element = "";
+
+    /** 已结算过直击的目标 UUID：穿透飞行期间不会每刻重复打同一个目标，消散 AOE 也不再对已直击目标重复半伤。 */
+    private final java.util.Set<java.util.UUID> hitEntities = new java.util.HashSet<>();
 
     public SpellProjectile(EntityType<? extends SpellProjectile> type, Level level) {
         super(type, level);
@@ -103,11 +107,19 @@ public class SpellProjectile extends Projectile
     }
 
     @Override
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !hitEntities.contains(entity.getUUID());
+    }
+
+    @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         Entity target = result.getEntity();
-        DamageSource source = damageSource();
-        target.hurt(source, (float) damage);
+        hitEntities.add(target.getUUID());
+        boolean damaged = target.hurt(damageSource(), (float) damage);
+        if (!damaged) {
+            return; // 无敌帧/免疫未掉血：穿过该目标但不消耗穿透次数、不炸点
+        }
         feedback(target.position(), 0.5f, 4);
         if (pierceLeft > 0) {
             pierceLeft--;
@@ -116,7 +128,14 @@ public class SpellProjectile extends Projectile
         detonate(this.position());
     }
 
-    /** 消散结算：AOE 半伤（半径 &gt; 0），粒子反馈，回收自身。 */
+    /** 方块碰撞收口：撞上地形立即在命中点消散结算 AOE 并回收，不再穿墙继续飞。 */
+    @Override
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        detonate(result.getLocation());
+    }
+
+    /** 消散结算：AOE 半伤（半径 &gt; 0），排除施法者与本次已直击目标，粒子反馈，回收自身。 */
     private void detonate(Vec3 center) {
         if (aoeRadius > 0 && this.level() instanceof ServerLevel server) {
             AABB box = new AABB(center, center).inflate(aoeRadius);
@@ -125,7 +144,7 @@ public class SpellProjectile extends Projectile
                             LivingEntity.class,
                             box,
                             e -> e != this.getOwner() && this.canHitEntity(e))) {
-                target.hurt(damageSource(), (float) (damage * 0.5));
+                target.hurt(damageSource(), (float) SpellMath.aoeDamage(damage));
             }
         }
         feedback(center, 1.0f, 8);
@@ -137,7 +156,16 @@ public class SpellProjectile extends Projectile
      * 直击音量低（0.5），消散音量足（1.0）；粒子数直击少、消散多。
      */
     private void feedback(Vec3 center, float volumeScale, int particleCount) {
-        if (this.level() instanceof ServerLevel server) {
+        feedback(this.level(), element, center, volumeScale, particleCount);
+    }
+
+    static void feedback(
+            net.minecraft.world.level.Level level,
+            String element,
+            Vec3 center,
+            float volumeScale,
+            int particleCount) {
+        if (level instanceof ServerLevel server) {
             SpellImpactFeedback.Impact impact = SpellImpactFeedback.forElement(element);
             server.sendParticles(
                     impact.particle(),

@@ -60,11 +60,8 @@ public class StrifeMonster extends Monster {
         this.setTarget(null);
         // 目标选择重置：野生索敌玩家目标（priority 2）对灵宠永不再触发（canUse 分流）
         this.setCustomName(
-                net.minecraft.network.chat.Component.literal(
-                        "〔灵宠〕"
-                                + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                                        .getKey(this.getType())
-                                        .getPath()));
+                net.minecraft.network.chat.Component.literal("〔灵宠〕")
+                        .append(this.getType().getDescription()));
     }
 
     public java.util.UUID ownerUuid() {
@@ -89,9 +86,15 @@ public class StrifeMonster extends Monster {
             this.ownerTarget = owner.getLastHurtMob();
             if (this.ownerTarget != null
                     && this.ownerTarget.isAlive()
+                    && !(this.ownerTarget instanceof Player)
+                    && this.ownerTarget.level().dimension().equals(this.level().dimension())
                     && this.getTarget() == null
                     && !this.ownerTarget.getUUID().equals(ownerUuid)) {
                 this.setTarget(this.ownerTarget);
+            }
+            if (!owner.level().dimension().equals(this.level().dimension())) {
+                // 跨维度不取坐标距离：避免 Nether/主世界坐标错位把灵宠传走
+                return;
             }
             double distSq = this.distanceToSqr(owner);
             if (distSq > 24.0 * 24.0) {

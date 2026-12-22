@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/spells.csv @ sha256:c0e421e826a8ff37c6bfaedcc7e41c08b0709f532074afaa07af9357caf53ef9",
+  "@generated": "from tables/spells.csv @ sha256:1c066e280d75b475ae62e57a63b6a43b64123174ffb51d3c9c24b5a2b0ecb421",
   "id": "spell_ep1_huoyu",
   "element": "huo",
   "required_technique": "tech_duanhu_gong",

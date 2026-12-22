@@ -73,8 +73,8 @@ public final class Spells {
         StrifeData data = player.getData(StrifeAttachmentTypes.PLAYER_DATA);
         long now = player.level().getGameTime();
 
-        // 同屏上限（docs/07 §7"实体对象池 ≤64 同屏"——全服实时扫描，无计数泄漏风险）
-        if (countAlive(level) >= SpellProjectile.MAX_ALIVE) {
+        // 同屏上限（docs/07 §7"实体对象池 ≤64 同屏"——仅生成弹道的法术占用弹道池，非弹道自身范围法术不占）
+        if (spec.isProjectile() && countAlive(level) >= SpellProjectile.MAX_ALIVE) {
             player.displayClientMessage(Component.literal("（灵气扰动过强，法术暂无法成形）"), true);
             return;
         }
@@ -97,9 +97,7 @@ public final class Spells {
         // 结算：扣气 + 冷却
         data = data.withQi(data.qi() - spec.costQi());
         // 功法熟练度批：施法成功一次 = 练功一次（装备功法熟练度 +1；未装备时空操作）
-        data =
-                data.withTechniques(
-                        data.techniques().withProficiencyGain());
+        data = data.withTechniques(data.techniques().withProficiencyGain());
         data =
                 data.withSpells(
                         data.spells()
@@ -113,7 +111,7 @@ public final class Spells {
         fire(player, spec);
     }
 
-    /** 弹道生成：法术与法宝主动技能共用（调用方已完成解锁/修为/冷却判定）。 */
+    /** 效果生成：法术与法宝主动技能共用（调用方已完成解锁/修为/冷却判定）。 弹道法术生成弹道实体；非弹道 AOE 法术（如土壁术）以施法者为中心做范围结算，不构造空弹道。 */
     static void fire(ServerPlayer player, SpellTables.SpellSpec spec) {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
@@ -121,6 +119,10 @@ public final class Spells {
         StrifeData data = player.getData(StrifeAttachmentTypes.PLAYER_DATA);
         RealmTables.RealmEntry realm = RealmTables.get(player.server).realm(data.realmOrdinal());
         double damage = SpellMath.damage(spec, tables().rules(), realm.id());
+        if (!spec.isProjectile()) {
+            fireSelfAoe(player, level, spec, damage);
+            return;
+        }
         SpellProjectile projectile = StrifeCombatEntities.SPELL_PROJECTILE.get().create(level);
         if (projectile == null) {
             return;
@@ -139,10 +141,35 @@ public final class Spells {
         level.addFreshEntity(projectile);
     }
 
-    /** 同屏弹道数（全服扫描——64 上限场景实体数小，O(n) 每施法一次可接受，无计数泄漏风险）。 */
+    /** 非弹道自身范围结算：以施法者身体中心为圆心、按球形半径筛 LivingEntity（排除施法者自身），伤害来源挂玩家以保留击杀归属。 */
+    private static void fireSelfAoe(
+            ServerPlayer player, ServerLevel level, SpellTables.SpellSpec spec, double damage) {
+        net.minecraft.world.phys.Vec3 center = player.getBoundingBox().getCenter();
+        double radius = spec.aoeRadiusBlocks();
+        double aoeDamage = SpellMath.aoeDamage(damage);
+        AABB box = new AABB(center, center).inflate(radius);
+        var source = level.damageSources().playerAttack(player);
+        for (net.minecraft.world.entity.LivingEntity target :
+                level.getEntitiesOfClass(
+                        net.minecraft.world.entity.LivingEntity.class,
+                        box,
+                        e -> e != player && e.isAlive())) {
+            if (SpellMath.withinRadius(
+                    target.getX() - center.x,
+                    target.getY() - center.y,
+                    target.getZ() - center.z,
+                    radius)) {
+                target.hurt(source, (float) aoeDamage);
+            }
+        }
+        SpellProjectile.feedback(level, spec.element(), center, 1.0f, 8);
+    }
+
+    /** 同屏弹道数（覆盖全部已加载区块——用世界边界 ±30M 盒而非原点 ±512 固定盒，远处施法也计入真实池容量）。 */
     static int countAlive(ServerLevel level) {
         return level.getEntitiesOfClass(
-                        SpellProjectile.class, new AABB(-512, -64, -512, 512, 512, 512))
+                        SpellProjectile.class,
+                        new AABB(-3.0E7, -2048.0, -3.0E7, 3.0E7, 2048.0, 3.0E7))
                 .size();
     }
 

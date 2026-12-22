@@ -12,11 +12,25 @@ import com.strife.combat.SpellTables.SpellSpec;
  * <ul>
  *   <li>伤害 = {@code base × realm_coeff[当前境界 id]}（scale=realm_coeff 时）——系数表读战斗规则产物， 代码零受管字面量；
  *   <li>境界 ID 超出系数表（未来新境未配系数）按 1.0 处理并让调用方可见（返回值为 0 或负不合法，夹在 ≥0）；
- *   <li>非弹道法术（{@code projectile=null} 且无 AOE）在本轮没有运行时效果契约——施放判定直接拒绝并给出 原因（§4.3 effects
- *       列为空，内容缺口可见而不是静默无效果）。
+ *   <li>非弹道法术以 {@code aoe_radius_blocks > 0} 作为范围效果契约（以施法者为中心的范围震击）；仅当既无弹道也无 AOE 时才判定为无效果契约并拒绝。
  * </ul>
  */
 public final class SpellMath {
+
+    /** 消散 AOE 半伤系数（弹道消散与自身周围震击共用同一口径）。 */
+    public static final double AOE_DAMAGE_FACTOR = 0.5;
+
+    public static double aoeDamage(double directDamage) {
+        return Math.max(0.0, directDamage * AOE_DAMAGE_FACTOR);
+    }
+
+    /** 水平/球形距离在半径内判定（供范围效果的纯逻辑核验）。 */
+    public static boolean withinRadius(double dx, double dy, double dz, double radius) {
+        if (radius <= 0) {
+            return false;
+        }
+        return dx * dx + dy * dy + dz * dz <= radius * radius;
+    }
 
     /** 施放判定的拒绝原因（可展示给玩家，"为什么放不出来"必须可解释）。 */
     public sealed interface Rejection {
