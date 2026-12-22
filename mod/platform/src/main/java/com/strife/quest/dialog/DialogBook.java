@@ -134,7 +134,8 @@ public final class DialogBook {
                                 + tree.id()
                                 + "')");
             }
-            if (tree.id().equals(entryTreeId)) {
+            // JSON_SCHEMA §4.7：文件 id = 首棵树的 root 节点 ID（DataGen 契约），同时兼容以树 id 作文件 id 的旧夹具。
+            if (tree.id().equals(entryTreeId) || tree.root().equals(entryTreeId)) {
                 sawEntry = true;
             }
             book.treesById.put(tree.id(), tree);
@@ -206,12 +207,7 @@ public final class DialogBook {
         if (nodesById.isEmpty()) {
             throw new IllegalStateException("dialog tree '" + id + "' has no nodes");
         }
-        List<EffectSpec> entryEffects = new ArrayList<>();
-        if (json.has("effects") && json.get("effects").isJsonArray()) {
-            for (JsonElement element : json.getAsJsonArray("effects")) {
-                entryEffects.add(parseEffect(object(element), id));
-            }
-        }
+        List<EffectSpec> entryEffects = new ArrayList<>(parseEffects(json, "tree " + id));
         int maxDepth = json.get("max_depth_levels").getAsInt();
         if (maxDepth < 1) {
             throw new IllegalStateException(
@@ -265,17 +261,24 @@ public final class DialogBook {
     private static OptionSpec parseOption(JsonObject json, String nodeId, String treeId) {
         rejectUnknownKeys(json, OPTION_KEYS, "option of node " + nodeId + " in tree " + treeId);
         ConditionExpression conditions = parseConditions(json, nodeId, treeId);
-        List<EffectSpec> effects = new ArrayList<>();
-        if (json.has("effects") && json.get("effects").isJsonArray()) {
-            for (JsonElement element : json.getAsJsonArray("effects")) {
-                effects.add(parseEffect(object(element), treeId));
-            }
-        }
+        List<EffectSpec> effects = parseEffects(json, "option of node " + nodeId);
         return new OptionSpec(
-                string(json, "text_key", true),
-                conditions,
-                string(json, "next", false),
-                List.copyOf(effects));
+                string(json, "text_key", true), conditions, string(json, "next", false), effects);
+    }
+
+    /** §4.7：effects 必须是数组；出现未解包 DSL 字符串等错误形状时 fail-fast，绝不静默吞掉交付/标记效果。 */
+    private static List<EffectSpec> parseEffects(JsonObject json, String where) {
+        if (!json.has("effects") || json.get("effects").isJsonNull()) {
+            return List.of();
+        }
+        if (!json.get("effects").isJsonArray()) {
+            throw new IllegalStateException("field 'effects' must be an array at " + where);
+        }
+        List<EffectSpec> effects = new ArrayList<>();
+        for (JsonElement element : json.getAsJsonArray("effects")) {
+            effects.add(parseEffect(object(element), where));
+        }
+        return List.copyOf(effects);
     }
 
     private static EffectSpec parseEffect(JsonObject json, String treeId) {
@@ -296,7 +299,8 @@ public final class DialogBook {
             return null;
         }
         try {
-            return ConditionDsl.parse(raw);
+            // 对话门可引用 STORY.md 规定的序章二段 flag（如 prologue:ready_to_zhuji）；键名原样进 AST。
+            return ConditionDsl.parseChapterScoped(raw);
         } catch (ConditionDsl.SyntaxException e) {
             throw new IllegalStateException(
                     "conditions of '"

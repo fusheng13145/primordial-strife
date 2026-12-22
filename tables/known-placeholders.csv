@@ -4,3 +4,4 @@ bs_placeholder_high_2,突破成功率键占位,strife_realms:heti.breakthrough_s
 unlock_placeholder_1,解锁清单键占位,strife_realms:lianxu.unlocks,A0-7（NUMBERS §11 待审项 未验证是否等于真实 issue 号）,STORY.md 定稿后三段境界名 且该境界 unlocks 换成 §1.4 unlock_key 枚举值,炼虚解锁清单占位 不是 JSON_SCHEMA §1.4 unlock_key 枚举成员 挂 M0 里程碑
 unlock_placeholder_2,解锁清单键占位,strife_realms:heti.unlocks,A0-7（NUMBERS §11 待审项 未验证是否等于真实 issue 号）,STORY.md 定稿后三段境界名 且该境界 unlocks 换成 §1.4 unlock_key 枚举值,合体解锁清单占位 不是 JSON_SCHEMA §1.4 unlock_key 枚举成员 挂 M0 里程碑
 bs_huashen_placeholder,突破成功率键占位,strife_realms:huashen.breakthrough_success_key,A0-7（NUMBERS §11 待审项 未验证是否等于真实 issue 号）,化神的下一境界名随 STORY.md 定稿 键名改为 bs_huashen_<新境名>,化神本身命名已定 base=0.55 属 [拟] 待本人审定 占位原因是突破目标境界未定名
+fac_wangchao,势力占位（LORE §4 承梁王朝 [占位]）,dialog_trees:prologue.dlg_prologue_taishang.effects.reputation,A0-7（M0 占位未落 factions.csv 行）,本人定稿承梁王朝落地时向 factions.csv 补行并移除本白名单项,此前选项 effects 以字符串透传未被 V-REF 扫描 本次解包后按 §2 [占位] 白名单合规登记

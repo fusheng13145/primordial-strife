@@ -74,6 +74,43 @@ class DialogTreeGeneratorTest {
     }
 
     @Test
+    void unwrapsNestedOptionEffectsIntoObjectArrays(@TempDir Path dir) throws IOException {
+        TableSource source =
+                readTable(
+                        dir,
+                        List.of(
+                                List.of(
+                                        "dlg_prologue_herb",
+                                        "npc_yaonong_su",
+                                        "d1",
+                                        "id=d1;speaker=苏药农;text_key=dialog.strife.d1;options=((text_key=dialog.strife.a;conditions=item(item_ningxu:6);effects=((type=take_item;args=item_ningxu:6)|(type=set_flag;args=f:1));next=d2)|(text_key=dialog.strife.b;next=d3))",
+                                        "",
+                                        "8",
+                                        "")));
+
+        List<Product> products =
+                new DialogTreeGenerator("dialog_trees_prologue.csv").generate(source);
+
+        JsonObject object = JsonParser.parseString(products.get(0).toJson()).getAsJsonObject();
+        var options =
+                object.getAsJsonArray("trees")
+                        .get(0)
+                        .getAsJsonObject()
+                        .getAsJsonArray("nodes")
+                        .get(0)
+                        .getAsJsonObject()
+                        .getAsJsonArray("options");
+        var effects = options.get(0).getAsJsonObject().getAsJsonArray("effects");
+        assertEquals(2, effects.size(), object.toString());
+        assertEquals("take_item", effects.get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("item_ningxu:6", effects.get(0).getAsJsonObject().get("args").getAsString());
+        assertEquals("set_flag", effects.get(1).getAsJsonObject().get("type").getAsString());
+        assertTrue(
+                !options.get(1).getAsJsonObject().has("effects")
+                        || options.get(1).getAsJsonObject().get("effects").isJsonNull());
+    }
+
+    @Test
     void blankNodesStopTheRun(@TempDir Path dir) throws IOException {
         TableSource source =
                 readTable(dir, List.of(List.of("dlg_x", "npc_x", "d1", "", "", "16", "")));

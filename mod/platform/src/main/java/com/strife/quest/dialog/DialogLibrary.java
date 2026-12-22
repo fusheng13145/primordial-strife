@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,15 +28,22 @@ public final class DialogLibrary {
 
     private DialogLibrary() {}
 
-    /** 某 NPC 的对话树所属章簿（跨章查找；章目录为空 = 无对话内容，返回 null 由调用方提示）。 */
+    /** 某 NPC 的对话树所属章簿（跨章查找，确定性章序：序章 → ch1..chN → ep1..epN）。 */
     public static DialogBook bookByNpc(MinecraftServer server, String npcId) {
+        List<DialogBook> books = booksByNpc(server, npcId);
+        return books.isEmpty() ? null : books.get(0);
+    }
+
+    /** 某 NPC 在所有含其对话树的章节中的章簿列表（按叙事章序，无 HashSet 随机顺序）。 */
+    public static List<DialogBook> booksByNpc(MinecraftServer server, String npcId) {
+        List<DialogBook> result = new java.util.ArrayList<>();
         for (String chapter : allChapters(server)) {
             DialogBook book = chapter(server, chapter).book();
             if (book.treeByNpc(npcId) != null) {
-                return book;
+                result.add(book);
             }
         }
-        return null;
+        return result;
     }
 
     /** 某 NPC 的对话树（跨章查找）。 */
@@ -51,9 +59,9 @@ public final class DialogLibrary {
         return value == null ? "（缺失对话文本：" + textKey + "）" : value;
     }
 
-    /** 章集合 = dialog_trees 目录下的产物清单（ResourceManager 列举，产物在 jar 内也可见）。 */
-    private static java.util.Set<String> allChapters(MinecraftServer server) {
-        java.util.Set<String> chapters = new java.util.HashSet<>();
+    /** 章集合 = dialog_trees 目录下的产物清单（按固定叙事章序排序，杜绝无序 Set 屏蔽同 NPC 多章对话树）。 */
+    static List<String> allChapters(MinecraftServer server) {
+        java.util.TreeSet<String> chapters = new java.util.TreeSet<>(CHAPTER_ORDER);
         server.getResourceManager()
                 .listResources(
                         "dialog_trees",
@@ -65,7 +73,35 @@ public final class DialogLibrary {
                                         id.getPath()
                                                 .replaceFirst("^dialog_trees/", "")
                                                 .replaceFirst("\\.json$", "")));
-        return java.util.Set.copyOf(chapters);
+        return List.copyOf(chapters);
+    }
+
+    static final java.util.Comparator<String> CHAPTER_ORDER =
+            (a, b) -> {
+                int ra = chapterRank(a);
+                int rb = chapterRank(b);
+                return ra != rb ? Integer.compare(ra, rb) : a.compareTo(b);
+            };
+
+    private static int chapterRank(String chapter) {
+        if ("prologue".equals(chapter)) {
+            return 0;
+        }
+        if (chapter.startsWith("ch")) {
+            try {
+                return 1000 + Integer.parseInt(chapter.substring(2));
+            } catch (NumberFormatException ignored) {
+                // fall through
+            }
+        }
+        if (chapter.startsWith("ep")) {
+            try {
+                return 100000 + Integer.parseInt(chapter.substring(2));
+            } catch (NumberFormatException ignored) {
+                // fall through
+            }
+        }
+        return 1000000;
     }
 
     private static Chapter chapter(MinecraftServer server, String chapter) {

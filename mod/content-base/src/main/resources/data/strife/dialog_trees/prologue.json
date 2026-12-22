@@ -89,7 +89,12 @@
     "options": [
     {
     "text_key": "dialog.strife.nd_elder_teach_opt1",
-    "effects": "((type=set_flag;args=fac_qingshi:prologue:accepted_herb))",
+    "effects": [
+    {
+    "type": "set_flag",
+    "args": "fac_qingshi:prologue:accepted_herb"
+  }
+  ],
     "next": "nd_elder_bye"
   },
     {
@@ -125,7 +130,24 @@
     {
     "text_key": "dialog.strife.nd_herb_gate_task_opt1",
     "conditions": "item(item_ningxu:6)",
-    "effects": "((type=take_item;args=item_ningxu:6)|(type=set_flag;args=fac_qingshi:prologue:herb_delivered)|(type=reputation;args=fac_qingshi:5)|(type=play_sound;args=strife:ui.coin))",
+    "effects": [
+    {
+    "type": "take_item",
+    "args": "item_ningxu:6"
+  },
+    {
+    "type": "set_flag",
+    "args": "fac_qingshi:prologue:herb_delivered"
+  },
+    {
+    "type": "reputation",
+    "args": "fac_qingshi:5"
+  },
+    {
+    "type": "play_sound",
+    "args": "strife:ui.coin"
+  }
+  ],
     "next": "nd_herb_done"
   },
     {
@@ -241,12 +263,30 @@
     "options": [
     {
     "text_key": "dialog.strife.nd_sect_gate_ready_opt1",
-    "effects": "((type=set_flag;args=prologue:sect_qingxin)|(type=reputation;args=fac_qingshi:15))",
+    "effects": [
+    {
+    "type": "set_flag",
+    "args": "prologue:sect_qingxin"
+  },
+    {
+    "type": "reputation",
+    "args": "fac_qingshi:15"
+  }
+  ],
     "next": "nd_sect_qingxin"
   },
     {
     "text_key": "dialog.strife.nd_sect_gate_ready_opt2",
-    "effects": "((type=set_flag;args=prologue:sect_wangchao)|(type=reputation;args=fac_wangchao:15))",
+    "effects": [
+    {
+    "type": "set_flag",
+    "args": "prologue:sect_wangchao"
+  },
+    {
+    "type": "reputation",
+    "args": "fac_wangchao:15"
+  }
+  ],
     "next": "nd_sect_wangchao"
   }
   ]

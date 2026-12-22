@@ -33,13 +33,31 @@ public final class DialogSessions {
 
     /** 玩家右键 NPC（或命令）打开对话：起会话并发首个节点。NPC 无对话树时给一句可见提示。 */
     public static void open(ServerPlayer player, String npcId) {
-        DialogBook book = DialogLibrary.bookByNpc(player.server, npcId);
+        List<DialogBook> candidates = DialogLibrary.booksByNpc(player.server, npcId);
+        QuestAdapter adapter = QuestAdapter.adapter(player);
+        var ctx = adapter.dslContext();
+        List<String> objectiveChapters =
+                new ArrayList<>(
+                        QuestAdapter.activeObjectiveChapters(
+                                player, QuestBook.ObjectiveType.DELIVER, npcId));
+        for (String ch :
+                QuestAdapter.activeObjectiveChapters(player, QuestBook.ObjectiveType.TALK, npcId)) {
+            if (!objectiveChapters.contains(ch)) {
+                objectiveChapters.add(ch);
+            }
+        }
+        DialogBook book =
+                DialogSelection.select(
+                        candidates,
+                        npcId,
+                        objectiveChapters,
+                        QuestAdapter.activeChapters(player),
+                        ctx);
         if (book == null) {
             player.displayClientMessage(Component.literal("（" + npcId + " 没有什么要说的）"), true);
             return;
         }
-        DialogRunner.Session session =
-                DialogRunner.open(book, npcId, QuestAdapter.adapter(player).dslContext());
+        DialogRunner.Session session = DialogRunner.open(book, npcId, ctx);
         if (session == null) {
             return;
         }
@@ -58,16 +76,24 @@ public final class DialogSessions {
             return;
         }
         QuestAdapter adapter = QuestAdapter.adapter(player);
+        boolean[] meaningfulDelivery = new boolean[1];
         DialogRunner.ChooseOutcome outcome =
-                DialogRunner.choose(session, optionIndex, adapter.dslContext(), sink(adapter));
+                DialogRunner.choose(
+                        session,
+                        optionIndex,
+                        adapter.dslContext(),
+                        sink(adapter, meaningfulDelivery));
         // effects 不走 report 保存链：无论对话是否结束，本步的 flag/声望/物品/激活改动统一落盘
         adapter.flush();
         if (outcome.ended()) {
             SESSIONS.remove(player.getUUID());
-            // 与 NPC 说完一段对话 = 任务语义的 talk；同报 deliver（report 只对真正有 deliver 目标的
-            // 任务生效，无匹配是 no-op）——"带齐东西来对话"即交付完成，物品流转由对话树 take_item 声明。
+            // 自然走完一段对话 = TALK；DELIVER 仅当本次选择实际执行了 take_item 或 set_flag 等交付/剧情交付
+            // 标记效果才上报——闲聊或拒绝分支直接结束不再误报交付。Esc 关闭（close）本来就不报。
             QuestAdapter.interact(player, QuestBook.ObjectiveType.TALK, session.tree().npc());
-            QuestAdapter.interact(player, QuestBook.ObjectiveType.DELIVER, session.tree().npc());
+            if (meaningfulDelivery[0]) {
+                QuestAdapter.interact(
+                        player, QuestBook.ObjectiveType.DELIVER, session.tree().npc());
+            }
             StrifeNetwork.sendTo(player, Open.TERMINATED);
         } else {
             push(player, session);
@@ -113,10 +139,11 @@ public final class DialogSessions {
     }
 
     /** effects 落地缝：任务 RewardSink 同一套记账，对话结束后显式 flush（不走 report 保存链）。 */
-    private static EffectSink sink(QuestAdapter adapter) {
+    private static EffectSink sink(QuestAdapter adapter, boolean[] meaningfulDelivery) {
         return new EffectSink() {
             @Override
             public void setFlag(String key) {
+                meaningfulDelivery[0] = true;
                 adapter.setFlag(key);
             }
 
@@ -141,7 +168,11 @@ public final class DialogSessions {
                 if (remaining > 0) {
                     remaining -= removeFrom(player().getEnderChestInventory(), itemId, remaining);
                 }
-                return remaining <= 0;
+                boolean ok = remaining <= 0;
+                if (ok) {
+                    meaningfulDelivery[0] = true;
+                }
+                return ok;
             }
 
             @Override

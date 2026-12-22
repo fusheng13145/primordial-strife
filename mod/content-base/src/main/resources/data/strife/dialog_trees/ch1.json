@@ -1,5 +1,5 @@
 {
-  "@generated": "from tables/dialog_trees_ch1.csv @ sha256:50a104145c4c95f96a57beb42ab7aa4b54ecbb631956926a552ea4e11e998e03",
+  "@generated": "from tables/dialog_trees_ch1.csv @ sha256:db5a2ccd6e278147d2a95d64d0c0fb995667812d68c7f624ee3279e0bd74524d",
   "id": "nd_offer_welcome",
   "chapter": "ch1",
   "trees": [
@@ -39,7 +39,16 @@
     "options": [
     {
     "text_key": "dialog.strife.nd_offer_lead_opt1",
-    "effects": "((type=reputation;args=fac_yuelai:3)|(type=give_item;args=item_lingshi:3))",
+    "effects": [
+    {
+    "type": "reputation",
+    "args": "fac_yuelai:3"
+  },
+    {
+    "type": "give_item",
+    "args": "item_lingshi:3"
+  }
+  ],
     "next": "nd_offer_deal"
   },
     {
@@ -112,11 +121,22 @@
     "options": [
     {
     "text_key": "dialog.strife.nd_debt_tale_opt1",
-    "effects": "((type=set_flag;args=fac_qingshi:ch1:debt_told))",
+    "effects": [
+    {
+    "type": "set_flag",
+    "args": "fac_qingshi:ch1:debt_told"
+  }
+  ],
     "next": "nd_debt_bye"
   },
     {
     "text_key": "dialog.strife.nd_debt_tale_opt2",
+    "effects": [
+    {
+    "type": "set_flag",
+    "args": "fac_qingshi:ch1:debt_told"
+  }
+  ],
     "next": "nd_debt_bye"
   }
   ]

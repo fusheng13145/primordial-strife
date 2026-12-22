@@ -62,10 +62,24 @@ public final class ConditionDsl {
 
     /** 解析一个条件表达式；空串与全空白是非法条件（没写条件就不该调用解析器）。 */
     public static ConditionExpression parse(String source) throws SyntaxException {
+        return parseInternal(source, false);
+    }
+
+    /**
+     * 对话条件解析入口：除标准三段 H3 键外，允许引用 content/STORY.md 规定的序章章内二段 flag （如 {@code
+     * prologue:ready_to_zhuji}、{@code prologue:first_qi}）。键名原样写入 AST，求值时按原字符串查 flag 表。 默认 {@link
+     * #parse} 仍严格三段，任务进入条件与 H3 校验测试口径不变。
+     */
+    public static ConditionExpression parseChapterScoped(String source) throws SyntaxException {
+        return parseInternal(source, true);
+    }
+
+    private static ConditionExpression parseInternal(String source, boolean allowChapterLocalFlag)
+            throws SyntaxException {
         if (source == null || source.isBlank()) {
             throw new SyntaxException(0, "condition is empty — 空白条件是填表漏项，不是 false");
         }
-        Parser parser = new Parser(tokenize(source), source);
+        Parser parser = new Parser(tokenize(source), source, allowChapterLocalFlag);
         ConditionExpression expression = parser.parseExpression(0);
         parser.expectEnd();
         return expression;
@@ -216,12 +230,14 @@ public final class ConditionDsl {
 
         private final List<Token> tokens;
         private final String source;
+        private final boolean allowChapterLocalFlag;
         private int position;
         private int depth;
 
-        Parser(List<Token> tokens, String source) {
+        Parser(List<Token> tokens, String source, boolean allowChapterLocalFlag) {
             this.tokens = tokens;
             this.source = source;
+            this.allowChapterLocalFlag = allowChapterLocalFlag;
         }
 
         ConditionExpression parseExpression(int depth) throws SyntaxException {
@@ -292,7 +308,7 @@ public final class ConditionDsl {
                 }
                 case "flag" -> {
                     advance();
-                    return new ConditionExpression.Flag(h3Key("flag"));
+                    return new ConditionExpression.Flag(h3Key("flag", allowChapterLocalFlag));
                 }
                 case "item" -> {
                     advance();
@@ -387,8 +403,8 @@ public final class ConditionDsl {
             return Long.parseLong(token.text());
         }
 
-        /** H3 运行时键：&lt;命名空间&gt;:&lt;章&gt;:&lt;语义&gt; 三段，刻意与内容 ID 形态不同（JSON_SCHEMA §5）。 */
-        private String h3Key(String where) throws SyntaxException {
+        /** H3 运行时键：默认 &lt;命名空间&gt;:&lt;章&gt;:&lt;语义&gt; 三段；对话门另允许 STORY.md 二段章内键。 */
+        private String h3Key(String where, boolean allowChapterLocal) throws SyntaxException {
             expect(TokenType.LEFT_PAREN, "'('");
             StringBuilder key = new StringBuilder(identifier(where));
             int segments = 1;
@@ -398,7 +414,7 @@ public final class ConditionDsl {
                 segments++;
             }
             expect(TokenType.RIGHT_PAREN, "')'");
-            if (segments != 3) {
+            if (segments != 3 && !(allowChapterLocal && segments == 2)) {
                 throw new SyntaxException(
                         peek().position(),
                         where

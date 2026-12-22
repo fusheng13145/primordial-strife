@@ -97,10 +97,40 @@ public final class DialogTreeGenerator implements TableGenerator {
             node.put("text_key", object.get("text_key"));
             node.put("conditions", object.get("conditions"));
             node.put("next", object.get("next"));
-            node.put("options", source.parseObjectArray("nodes", row, object.get("options")));
+            node.put("options", options(source, row, object.get("options")));
             nodes.add(node);
         }
         return nodes;
+    }
+
+    /** 选项数组内嵌套的 {@code effects} 也是对象数组，必须再解包一层（§4.7：{@code {type, args}}[]，不能透传字符串）。 */
+    private List<Map<String, Object>> options(
+            TableSource source, TableSource.Record row, String rawOptions) {
+        List<Map<String, String>> raw = source.parseObjectArray("nodes.options", row, rawOptions);
+        if (raw == null) {
+            return null;
+        }
+        List<Map<String, Object>> options = new ArrayList<>();
+        for (Map<String, String> object : raw) {
+            Map<String, Object> option = new LinkedHashMap<>(object);
+            if (object.containsKey("effects")) {
+                List<Map<String, String>> rawEffects =
+                        source.parseObjectArray("options.effects", row, object.get("effects"));
+                List<Map<String, Object>> effects = null;
+                if (rawEffects != null) {
+                    effects = new ArrayList<>();
+                    for (Map<String, String> effect : rawEffects) {
+                        Map<String, Object> entry = new LinkedHashMap<>();
+                        entry.put("type", cell(source, row, effect, "type", "options.effects"));
+                        entry.put("args", effect.get("args"));
+                        effects.add(entry);
+                    }
+                }
+                option.put("effects", effects);
+            }
+            options.add(option);
+        }
+        return options;
     }
 
     /** Tree-level effects: {@code type=start_quest;args=quest_x|…} — kept raw (M3 contract). */
