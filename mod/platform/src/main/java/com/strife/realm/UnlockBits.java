@@ -44,4 +44,9 @@ public final class UnlockBits {
     public static long with(long flags, String unlockKey) {
         return flags | bit(unlockKey);
     }
+
+    /** 是否属于 §1.4 正式词表（真相源表格里的 unlock_placeholder_* 等未启用占位键按未知跳过，不炸运行时）。 */
+    public static boolean isKnown(String unlockKey) {
+        return unlockKey != null && KEYS.contains(unlockKey);
+    }
 }

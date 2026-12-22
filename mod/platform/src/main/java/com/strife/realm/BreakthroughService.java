@@ -80,9 +80,9 @@ public final class BreakthroughService {
             RealmEvents.postBreakthrough(player, realm.breakthroughKey(), true, 0);
             // 修仙世界感·渡劫雷雨（[拟]）：渡入天劫境成功也要挨雷——真雷（有伤害有火），天劫从不体面
             if (next.tribulation()) {
-                tribulationLightning(player, random);
-                RealmTitles.apply(player);
+                tribulationLightning(player, random, next.id());
             }
+            RealmTitles.apply(player);
         } else {
             double ratio =
                     tables.rules().qiResetRatioMin()
@@ -126,7 +126,8 @@ public final class BreakthroughService {
     }
 
     /** 渡劫雷雨（[拟]）：六道真雷（有伤害有火）落身周随机 4 格内——天劫从不体面。 */
-    private static void tribulationLightning(ServerPlayer player, RandomSource random) {
+    private static void tribulationLightning(
+            ServerPlayer player, RandomSource random, String arrivedRealmId) {
         ServerLevel level = player.serverLevel();
         for (int i = 0; i < TRIBULATION_STRIKES; i++) {
             var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
@@ -145,17 +146,9 @@ public final class BreakthroughService {
         player.displayClientMessage(
                 Component.translatable(
                                 "msg.strife.tribulation.success",
-                                Component.translatable("realm.strife." + nextRealmId(player)))
+                                Component.translatable("realm.strife." + arrivedRealmId))
                         .withStyle(ChatFormatting.LIGHT_PURPLE),
                 false);
-    }
-
-    /** 当前境界序数的下一境 ID（雷雨播报用；调用点处于成功分支，下一境必然存在）。 */
-    private static String nextRealmId(ServerPlayer player) {
-        RealmTables tables = RealmTables.getOrNull(player.server);
-        StrifeData data = player.getData(StrifeAttachmentTypes.PLAYER_DATA);
-        int ordinal = Math.min(data.realmOrdinal(), tables.realmCount() - 1);
-        return tables.realm(ordinal + 1).id();
     }
 
     /**

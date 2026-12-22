@@ -129,6 +129,8 @@ public final class CultivationHandler {
         if (data.meditation().active()) {
             write(player, data, d -> d.withMeditation(d.meditation().stop()));
         }
+        // 老存档/外部写入后的境界 unlocks 对账（金丹法宝槽位、后续境解锁键在登录即补齐）
+        write(player, player.getData(StrifeAttachmentTypes.PLAYER_DATA), d -> d);
         MeditationService.clearSessionOnLogin(player);
     }
 
@@ -204,6 +206,16 @@ public final class CultivationHandler {
     static StrifeData write(
             ServerPlayer player, StrifeData current, Function<StrifeData, StrifeData> mutator) {
         StrifeData updated = mutator.apply(current);
+        // 境界 unlocks 在写档唯一收口处对账：突破、登录、每秒寿命结算共用本方法，不会出现"突破升了境却没发解锁位"。
+        // 只置位不清位（meditation 等由序章任务奖励发放的键不受影响，低境界游民不强制拿 meditation，避免绕过序章设计）。
+        RealmTables tables = RealmTables.getOrNull(player.server);
+        if (tables != null) {
+            int maxOrdinal = Math.max(0, Math.min(updated.realmOrdinal(), tables.realmCount() - 1));
+            long flags = tables.unlockFlagsThrough(maxOrdinal, updated.flags());
+            if (flags != updated.flags()) {
+                updated = updated.withFlags(flags);
+            }
+        }
         if (updated != current) {
             player.setData(StrifeAttachmentTypes.PLAYER_DATA, updated);
         }

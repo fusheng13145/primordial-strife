@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -34,7 +35,35 @@ public final class RealmTables {
             int lifespanYears,
             double sitRate,
             String breakthroughKey,
-            boolean tribulation) {}
+            boolean tribulation,
+            List<String> unlocks) {
+
+        /** 兼容 8 参构造（默认无额外解锁词表）。 */
+        public RealmEntry(
+                String id,
+                int ordinal,
+                int qiMax,
+                int stageCount,
+                int lifespanYears,
+                double sitRate,
+                String breakthroughKey,
+                boolean tribulation) {
+            this(
+                    id,
+                    ordinal,
+                    qiMax,
+                    stageCount,
+                    lifespanYears,
+                    sitRate,
+                    breakthroughKey,
+                    tribulation,
+                    List.of());
+        }
+
+        public RealmEntry {
+            unlocks = unlocks == null ? List.of() : List.copyOf(unlocks);
+        }
+    }
 
     /** 单键突破成功率（NUMBERS §3）。 */
     public record BreakthroughRate(double base, double failStep, double floor) {}
@@ -85,6 +114,43 @@ public final class RealmTables {
 
     private static volatile RealmTables instance;
 
+    private static List<String> parseUnlocks(JsonObject object) {
+        if (!object.has("unlocks") || !object.get("unlocks").isJsonArray()) {
+            return List.of();
+        }
+        List<String> list = new java.util.ArrayList<>();
+        for (var el : object.getAsJsonArray("unlocks")) {
+            if (el != null && el.isJsonPrimitive()) {
+                list.add(el.getAsString());
+            }
+        }
+        return List.copyOf(list);
+    }
+
+    /**
+     * 累计序数不超过 {@code maxOrdinal} 的所有境界 {@code unlocks} 位（只累加不清除既有位；占位词跳过）。 纯静态便于无开服用例直钉，写入统一由
+     * {@code CultivationHandler.write} 收口。
+     */
+    public static long accumulateUnlockFlags(
+            Iterable<RealmEntry> entries, int maxOrdinal, long baseFlags) {
+        long flags = baseFlags;
+        for (RealmEntry entry : entries) {
+            if (entry == null || entry.ordinal() > maxOrdinal) {
+                continue;
+            }
+            for (String key : entry.unlocks()) {
+                if (UnlockBits.isKnown(key)) {
+                    flags = UnlockBits.with(flags, key);
+                }
+            }
+        }
+        return flags;
+    }
+
+    public long unlockFlagsThrough(int maxOrdinal, long baseFlags) {
+        return accumulateUnlockFlags(realmsByOrdinal.values(), maxOrdinal, baseFlags);
+    }
+
     /** 上一次已打印过的失败信息（防 ERROR 刷屏）。 */
     private static volatile String loggedFailure;
 
@@ -118,7 +184,8 @@ public final class RealmTables {
                                     // 键即为天劫境）：
                                     // 突破进入该境要渡劫，失败吃重伤。
                                     object.has("tribulation")
-                                            && object.get("tribulation").getAsBoolean());
+                                            && object.get("tribulation").getAsBoolean(),
+                                    parseUnlocks(object));
                     realmsByOrdinal.put(entry.ordinal(), entry);
                     realmsById.put(id, entry);
                 });
