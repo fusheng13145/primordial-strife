@@ -46,8 +46,14 @@ public final class AlchemyUi {
         var containers =
                 new InventoryOps.PlayerContainers(
                         player.getInventory(), player.getEnderChestInventory());
+        boolean unlocked =
+                com.strife.realm.UnlockBits.has(
+                        player.getData(com.strife.core.StrifeAttachmentTypes.PLAYER_DATA).flags(),
+                        "pill_crafting");
+        String qualityCap =
+                furnace != null ? furnace.qualityCap() : AlchemyRecipe.DEFAULT_QUALITY_CAP;
         for (AlchemyRecipe recipe : Alchemy.recipes().values()) {
-            recipes.add(row(recipe, containers));
+            recipes.add(row(recipe, containers, unlocked, qualityCap));
         }
         root.put("recipes", recipes);
         return root;
@@ -98,12 +104,22 @@ public final class AlchemyUi {
         return String.format("%.0f", value * 100);
     }
 
-    /** 组配方行（包内可见供用例直测形状）。 */
+    /** 组配方行（包内可见供用例直测形状；默认视为已解锁且不设炉上限，兼容纯 UI 测试桩）。 */
     static CompoundTag row(AlchemyRecipe recipe, InventoryOps.PlayerContainers containers) {
+        return row(recipe, containers, true, null);
+    }
+
+    /** 组配方行：craftable 与 Alchemy.craft 同源（材料齐 + pill_crafting 已解锁 + 不超炉品质上限）。 */
+    static CompoundTag row(
+            AlchemyRecipe recipe,
+            InventoryOps.PlayerContainers containers,
+            boolean unlocked,
+            String qualityCap) {
         CompoundTag row = new CompoundTag();
         row.putString("pill", recipe.id());
         ListTag materials = new ListTag();
-        boolean craftable = true;
+        boolean craftable =
+                unlocked && AlchemyRecipe.qualityCapAllows(recipe.outputs(), qualityCap);
         for (AlchemyRecipe.Material material : recipe.materials()) {
             long owned = InventoryOps.countOwned(containers, material.itemId());
             CompoundTag entry = new CompoundTag();

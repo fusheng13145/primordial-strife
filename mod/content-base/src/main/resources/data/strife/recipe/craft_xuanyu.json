@@ -2,22 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " H ",
-    "LY "
+    "XX",
+    "LL"
   ],
   "key": {
-    "H": {
-      "item": "strife:item_hanshi_cao"
+    "X": {
+      "item": "strife:item_xuantie"
     },
     "L": {
       "item": "strife:item_lingshi"
-    },
-    "Y": {
-      "item": "strife:item_yuejian"
     }
   },
   "result": {
-    "id": "strife:pill_liaoshang",
+    "id": "strife:item_xuanyu",
     "count": 1
   }
 }

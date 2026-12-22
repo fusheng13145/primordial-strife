@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "strife:block_ore_xuantie"
+  },
+  "result": {
+    "id": "strife:item_xuantie",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

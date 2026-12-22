@@ -246,9 +246,34 @@ public final class Alchemy {
             player.displayClientMessage(Component.literal("（未知丹方：" + pillId + "）"), true);
             return;
         }
+        // 丹道解锁门禁：pill_crafting（筑基 unlocks）未解锁不炼丹；所有拒绝都发生在扣料与烧火之前
+        if (!com.strife.realm.UnlockBits.has(
+                player.getData(com.strife.core.StrifeAttachmentTypes.PLAYER_DATA).flags(),
+                "pill_crafting")) {
+            player.displayClientMessage(
+                    Component.literal("（尚未掌握丹道——需任务或境界奖励解锁炼丹能力 pill_crafting，未扣除材料）"), true);
+            return;
+        }
         InventoryOps.PlayerContainers containers =
                 new InventoryOps.PlayerContainers(
                         player.getInventory(), player.getEnderChestInventory());
+
+        // 丹炉品质上限：天品丹方需玄铁炉及以上解锁；离开丹炉按基础青石炉地品上限兜底（防命令绕过炉升级）
+        var furnace = StrifeAlchemyBlocks.findNearbyStats(player);
+        String qualityCap =
+                furnace != null ? furnace.qualityCap() : AlchemyRecipe.DEFAULT_QUALITY_CAP;
+        if (!AlchemyRecipe.qualityCapAllows(recipe.outputs(), qualityCap)) {
+            String capLabel =
+                    switch (qualityCap) {
+                        case "fan" -> "凡品";
+                        case "tian" -> "天品";
+                        default -> "地品";
+                    };
+            player.displayClientMessage(
+                    Component.literal("（丹炉品质上限不足：当前炉最高" + capLabel + "，该丹方含天品产出——需玄铁炉及以上丹炉，未扣除材料）"),
+                    true);
+            return;
+        }
 
         // 材料校验：逐项给出缺口（"缺什么差多少"可解释，不笼统说材料不足）
         for (AlchemyRecipe.Material material : recipe.materials()) {
@@ -281,8 +306,7 @@ public final class Alchemy {
             }
         }
 
-        // ── ADR-038：炉加成（furnaces.json 产物）+ 异火四效（fires.json 产物，AlchemyFires 表驱动）──
-        var furnace = StrifeAlchemyBlocks.findNearbyStats(player);
+        // ── ADR-038：炉加成（furnaces.json 产物，已在上方品质上限段查出 furnace 复用）+ 异火四效 ──
         double secondChance = furnace != null ? furnace.successBonus() : 0.0;
         String furnaceName = furnace != null ? furnace.name() : null;
 
@@ -343,14 +367,24 @@ public final class Alchemy {
         if (furnaceName != null) bonusMsg += " · " + furnaceName;
         if (fire != AlchemyFires.NORMAL) bonusMsg += " · " + fire.name();
         AlchemyRecipe.Output out = output.get();
+        // 丹炉双产（furnaces.csv double_output）：只有站在对应丹炉旁才吃该概率
+        double doubleChance = furnace != null ? furnace.doubleOutput() : 0.0;
+        int finalCount =
+                AlchemyRecipe.applyDoubleOutput(
+                        (int) out.count(), doubleChance, new Random().nextDouble());
         InventoryOps.resolve(out.itemId())
                 .ifPresentOrElse(
-                        item -> player.getInventory().add(new ItemStack(item, (int) out.count())),
+                        item -> player.getInventory().add(new ItemStack(item, finalCount)),
                         () ->
                                 player.displayClientMessage(
                                         Component.literal("（产出 " + out.itemId() + " 尚未注册）"), true));
         player.displayClientMessage(
-                Component.literal("✦ 丹成：" + out.itemId() + " ×" + out.count())
+                Component.literal(
+                                "✦ 丹成："
+                                        + out.itemId()
+                                        + " ×"
+                                        + finalCount
+                                        + (finalCount > out.count() ? "（丹炉双产！）" : ""))
                         .withStyle(net.minecraft.ChatFormatting.GOLD),
                 false);
     }

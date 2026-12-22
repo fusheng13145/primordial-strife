@@ -117,6 +117,7 @@ public final class StrifeProduction {
         Alchemy.register();
         ArtifactTables.register();
         NeoForge.EVENT_BUS.addListener(ArtifactForge::onTooltip);
+        NeoForge.EVENT_BUS.addListener(StrifePills::onPillBuffTick);
         StrifeCommands.MODULE_SUBTREES.add(craftCommand());
         // EP1 经济原语（ADR-032）：坊市一口价 + 灵石三档兑换。
         StrifeCommands.MODULE_SUBTREES.add(MarketCommands.subtree());

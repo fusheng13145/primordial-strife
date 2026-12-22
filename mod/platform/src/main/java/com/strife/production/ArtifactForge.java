@@ -67,6 +67,13 @@ public final class ArtifactForge {
             return;
         }
 
+        // 先解析胚子再扣材料：胚子缺失绝不能把材料扣光后空手而归
+        Item blank = InventoryOps.resolve(recipe.blank()).orElse(null);
+        if (blank == null) {
+            player.displayClientMessage(
+                    Component.literal("（器胚 " + recipe.blank() + " 尚未注册，未扣除材料）"), true);
+            return;
+        }
         InventoryOps.PlayerContainers containers =
                 new InventoryOps.PlayerContainers(
                         player.getInventory(), player.getEnderChestInventory());
@@ -100,12 +107,6 @@ public final class ArtifactForge {
         }
 
         String quality = recipe.rollQuality(new Random()::nextInt);
-        Item blank = InventoryOps.resolve(recipe.blank()).orElse(null);
-        if (blank == null) {
-            player.displayClientMessage(
-                    Component.literal("（器胚 " + recipe.blank() + " 尚未注册）"), true);
-            return;
-        }
         ItemStack stack = new ItemStack(blank);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(artifactTags(recipe, quality)));
         if (!player.getInventory().add(stack)) {

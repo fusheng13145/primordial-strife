@@ -156,56 +156,136 @@ public final class StrifePills {
     private static boolean applyHeal(ServerPlayer player, ProductionTables.Effect.Heal heal) {
         player.heal((float) heal.health());
         if (heal.clearDebuff()) {
-            player.removeAllEffects();
+            clearHarmfulEffects(player);
         }
         player.displayClientMessage(Component.literal("✦ " + "回春之力流转——伤势愈合"), true);
         return true;
     }
 
+    // ── 战斗丹 Buff 生命周期：写入玩家持久 NBT 期限，服务端每 20 刻对账到期移除/重登补挂 ──
+    private static final String BUFF_UNTIL_KEY = "strifePillBuffUntil";
+    private static final String BUFF_ATK_KEY = "strifePillBuffAtk";
+    private static final String BUFF_DEF_KEY = "strifePillBuffDef";
+    private static final String BUFF_SPD_KEY = "strifePillBuffSpd";
+    private static final net.minecraft.resources.ResourceLocation BUFF_ATK_ID =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("strife", "pill_atk");
+    private static final net.minecraft.resources.ResourceLocation BUFF_DEF_ID =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("strife", "pill_def");
+    private static final net.minecraft.resources.ResourceLocation BUFF_SPD_ID =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("strife", "pill_spd");
+
     private static boolean applyCombatBuff(
             ServerPlayer player, ProductionTables.Effect.CombatBuff buff) {
-        var attr =
-                player.getAttribute(
-                        net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-        var def = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
-        var spd =
-                player.getAttribute(
-                        net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        if (attr != null)
-            attr.addTransientModifier(
-                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                                    "strife", "pill_atk"),
-                            buff.attackFlat(),
-                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation
-                                    .ADD_VALUE));
-        if (def != null)
-            def.addTransientModifier(
-                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                                    "strife", "pill_def"),
-                            buff.defenseFlat(),
-                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation
-                                    .ADD_VALUE));
-        if (spd != null)
-            spd.addTransientModifier(
-                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                                    "strife", "pill_spd"),
-                            buff.speedFlat(),
-                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation
-                                    .ADD_VALUE));
-        // 到期清理（简化：tick 回调在真实实现中由效果管理器承载）
-        var cooldownManager = player.getCooldowns();
+        removeBuffModifiers(player);
+        net.minecraft.nbt.CompoundTag tag = player.getPersistentData();
+        tag.putLong(BUFF_UNTIL_KEY, player.server.getTickCount() + buff.durationTicks());
+        tag.putDouble(BUFF_ATK_KEY, buff.attackFlat());
+        tag.putDouble(BUFF_DEF_KEY, buff.defenseFlat());
+        tag.putDouble(BUFF_SPD_KEY, buff.speedFlat());
+        applyBuffModifiers(player);
         player.displayClientMessage(
                 Component.literal("✦ 丹力入体——" + buff.durationTicks() / 20 + " 秒"), true);
         return true;
     }
 
+    /** 每 20 刻对账一次战斗 Buff：到期则移除属性修饰并清除持久标记，未到期则确保修饰在（重登/死亡重生后自动补挂）。 */
+    public static void onPillBuffTick(
+            net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
+        }
+        if (player.tickCount % 20 != 0) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = player.getPersistentData();
+        if (!tag.contains(BUFF_UNTIL_KEY)) {
+            return;
+        }
+        if (player.server.getTickCount() >= tag.getLong(BUFF_UNTIL_KEY)) {
+            removeBuffModifiers(player);
+            tag.remove(BUFF_UNTIL_KEY);
+            tag.remove(BUFF_ATK_KEY);
+            tag.remove(BUFF_DEF_KEY);
+            tag.remove(BUFF_SPD_KEY);
+            return;
+        }
+        applyBuffModifiers(player);
+    }
+
+    private static void applyBuffModifiers(ServerPlayer player) {
+        net.minecraft.nbt.CompoundTag tag = player.getPersistentData();
+        putBuffModifier(
+                player,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+                BUFF_ATK_ID,
+                tag.getDouble(BUFF_ATK_KEY));
+        putBuffModifier(
+                player,
+                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                BUFF_DEF_ID,
+                tag.getDouble(BUFF_DEF_KEY));
+        putBuffModifier(
+                player,
+                net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                BUFF_SPD_ID,
+                tag.getDouble(BUFF_SPD_KEY));
+    }
+
+    private static void putBuffModifier(
+            ServerPlayer player,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+            net.minecraft.resources.ResourceLocation id,
+            double amount) {
+        var instance = player.getAttribute(attr);
+        if (instance != null) {
+            instance.removeModifier(id);
+            instance.addTransientModifier(
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                            id,
+                            amount,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation
+                                    .ADD_VALUE));
+        }
+    }
+
+    private static void removeBuffModifiers(ServerPlayer player) {
+        removeBuffModifier(
+                player,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+                BUFF_ATK_ID);
+        removeBuffModifier(
+                player, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, BUFF_DEF_ID);
+        removeBuffModifier(
+                player,
+                net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                BUFF_SPD_ID);
+    }
+
+    private static void removeBuffModifier(
+            ServerPlayer player,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+            net.minecraft.resources.ResourceLocation id) {
+        var instance = player.getAttribute(attr);
+        if (instance != null) {
+            instance.removeModifier(id);
+        }
+    }
+
     private static boolean applyClearPoison(ServerPlayer player) {
-        player.removeAllEffects();
+        clearHarmfulEffects(player);
         player.displayClientMessage(Component.literal("✦ 毒素尽清"), true);
         return true;
+    }
+
+    /** 只清除有害药水效果（中毒/凋零等 MobEffectCategory.HARMFUL），不再 removeAllEffects() 误清有益增益。 */
+    static void clearHarmfulEffects(ServerPlayer player) {
+        for (net.minecraft.world.effect.MobEffectInstance instance :
+                new java.util.ArrayList<>(player.getActiveEffects())) {
+            if (instance.getEffect().value().getCategory()
+                    == net.minecraft.world.effect.MobEffectCategory.HARMFUL) {
+                player.removeEffect(instance.getEffect());
+            }
+        }
     }
 
     /**

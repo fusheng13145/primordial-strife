@@ -189,6 +189,45 @@ public record AlchemyRecipe(
         return new AlchemyRecipe(id, materials, outputs, heatMin, heatMax);
     }
 
+    /** 未放置丹炉时的默认品质上限（等同基础青石炉的地品上限，防止离开丹炉后命令绕过品质解锁）。 */
+    public static final String DEFAULT_QUALITY_CAP = "di";
+
+    /** 丹方全部产出的最高品质是否不超过丹炉品质上限；空/未知 cap 或未知品质按 fail-soft 放行。 */
+    public static boolean qualityCapAllows(List<Output> outputs, String qualityCap) {
+        if (outputs == null || outputs.isEmpty()) {
+            return false;
+        }
+        int capRank = qualityRank(qualityCap);
+        if (capRank < 0) {
+            return true;
+        }
+        for (Output out : outputs) {
+            int rank = qualityRank(out.quality());
+            if (rank >= 0 && rank > capRank) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int qualityRank(String quality) {
+        return switch (quality == null ? "" : quality) {
+            case "fan" -> 0;
+            case "di" -> 1;
+            case "tian" -> 2;
+            default -> -1;
+        };
+    }
+
+    /** 丹炉双产判定：以 doubleChance 概率把成品数量翻倍（纯函数便于单测）。 */
+    public static int applyDoubleOutput(int count, double doubleChance, double roll01) {
+        int safeCount = Math.max(0, count);
+        if (safeCount == 0 || doubleChance <= 0) {
+            return safeCount;
+        }
+        return roll01 < Math.min(1.0, doubleChance) ? safeCount * 2 : safeCount;
+    }
+
     private static final java.util.Set<String> ALLOWED =
             java.util.Set.of(
                     "@generated",
