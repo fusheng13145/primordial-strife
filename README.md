@@ -1,4 +1,4 @@
-# 玄黄劫争 · Primordial Strife（技术代号 `strife`）
+# primordial-strife（技术代号 `strife`）
 
 Minecraft 1.21.1 / NeoForge 修仙 MOD。**唯一参照是 [`docs/`](docs/README.md) 开发手册**——本文件只是仓库地图与上手命令，与手册冲突时以手册为准；权限分区与硬规则见 [`AGENTS.md`](AGENTS.md)。
 
@@ -28,7 +28,7 @@ Minecraft 1.21.1 / NeoForge 修仙 MOD。**唯一参照是 [`docs/`](docs/README
 | MOD ID / 命名空间 / 命令前缀 | `strife` / `strife` / `/strife` |
 | Java 包根 | `com.strife.*`（platform 用 `com.strife.<模块>`，工具用 `com.strife.tools.*`，buildSrc 用 `com.strife.conventions`） |
 | 内容 ID | `<域>_<章>_<语义>` 全小写下划线（docs/04 §4）；**ID 用拼音、显示文本用中文**——完整规则见 [docs/11 命名与目录规范](docs/11-命名与目录规范.md) |
-| 发布物 | `strife-X.Y.Z.jar`；展示名「玄黄劫争 / Primordial Strife」 |
+| 发布物 | `strife-X.Y.Z.jar`；展示名「primordial-strife」 |
 | 分支 / 提交 | Conventional Commits。日常集成推 `leyon`；`leyon` → `main` 仅在本人批准后合入（docs/02 §5） |
 
 ## 上手

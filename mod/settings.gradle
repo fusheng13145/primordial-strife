@@ -32,7 +32,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'strife'
+rootProject.name = 'primordial-strife'
 
 include 'platform'
 include 'content-base'

@@ -1,4 +1,4 @@
-# 《玄黄劫争（Primordial Strife）》项目开发手册
+# 《primordial-strife》项目开发手册
 
 > 版本 v3.0 ｜ 更新日期 2026-11-01 ｜ 状态：生效中
 >
@@ -90,4 +90,4 @@
 
 ## 命名与历史口径
 
-展示名 **玄黄劫争 · Primordial Strife**（ADR-015）；技术 ID/命名空间/命令前缀 `/strife`/内容目录 `strife_*`/包根 `com.strife`/发布物 `strife-X.Y.Z.jar` 统一 `strife`（ADR-017，2026-09-20 起变更即破档，禁止再改）。曾用名与旧 ID（仙途/xiantu、大道朝天/skyward）全部废弃，文档与工单不得混用双 ID；历史聊天记录与口头约定不得作为依据（风险 R10）。早期草案《仙途》PRD v0.1 与旧风险矩阵图已废止销毁，有效内容已全部吸收进本手册。
+展示名 **primordial-strife**（ADR-039，覆盖 ADR-015）；技术 ID/命名空间/命令前缀 `/strife`/内容目录 `strife_*`/包根 `com.strife`/发布物 `strife-X.Y.Z.jar` 统一 `strife`（ADR-017，2026-09-20 起变更即破档，禁止再改）。曾用名与旧 ID（仙途/xiantu、大道朝天/skyward）全部废弃，文档与工单不得混用双 ID；历史聊天记录与口头约定不得作为依据（风险 R10）。早期草案《仙途》PRD v0.1 与旧风险矩阵图已废止销毁，有效内容已全部吸收进本手册。

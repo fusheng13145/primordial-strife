@@ -185,7 +185,7 @@ class NameConventionsTest {
                 langs(
                         root,
                         "{\"key.categories.strife\": \"玄黄劫争\"}",
-                        "{\"key.categories.strife\": \"Primordial Strife\"}");
+                        "{\"key.categories.strife\": \"primordial-strife\"}");
         assertEquals(List.of(), NameConventions.check(new Options(null, null, null, assets)));
     }
 

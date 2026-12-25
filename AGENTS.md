@@ -1,4 +1,4 @@
-# AGENTS.md — 玄黄劫争 (Primordial Strife，技术代号 strife)
+# AGENTS.md — primordial-strife（技术代号 strife）
 
 本仓库唯一参照是 `docs/` 开发手册（本文件是其投影，冲突以手册为准）。开工先读 `docs/README.md` 与任务指定分册。
 

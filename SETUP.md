@@ -37,7 +37,7 @@
 
 ## 3. 进游戏看什么（当前可见物）
 
-**载入成功判据**（docs/02 §4）：mod 列表出现 `Primordial Strife x.y.z (strife)`；日志出现 `strife platform entry constructed` 与 `strife clientfx entry constructed`；`ResourceManager: ... mod/strife ...`。首屏可能出现 `authlib ... Read timed out`（session/realms 域名网络受限），不影响载入。
+**载入成功判据**（docs/02 §4）：mod 列表出现 `primordial-strife x.y.z (strife)`；日志出现 `strife platform entry constructed` 与 `strife clientfx entry constructed`；`ResourceManager: ... mod/strife ...`。首屏可能出现 `authlib ... Read timed out`（session/realms 域名网络受限），不影响载入。
 
 进世界后：
 
