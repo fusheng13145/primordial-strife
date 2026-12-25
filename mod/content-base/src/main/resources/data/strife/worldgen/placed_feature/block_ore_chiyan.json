@@ -1,0 +1,28 @@
+{
+  "@generated": "from tables/ores.csv @ sha256:57f0b4e330a5398b9bd7926c82efc00ae8de701d8bfcc54e4035a0163e394066",
+  "feature": "strife:block_ore_chiyan",
+  "placement": [
+    {
+    "type": "minecraft:count",
+    "count": 2
+  },
+    {
+    "type": "minecraft:in_square"
+  },
+    {
+    "type": "minecraft:height_range",
+    "height": {
+    "type": "minecraft:trapezoid",
+    "max_inclusive": {
+    "absolute": 64
+  },
+    "min_inclusive": {
+    "absolute": -32
+  }
+  }
+  },
+    {
+    "type": "minecraft:biome"
+  }
+  ]
+}

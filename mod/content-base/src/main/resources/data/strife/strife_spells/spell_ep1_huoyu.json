@@ -1,0 +1,25 @@
+{
+  "@generated": "from tables/spells.csv @ sha256:1c066e280d75b475ae62e57a63b6a43b64123174ffb51d3c9c24b5a2b0ecb421",
+  "id": "spell_ep1_huoyu",
+  "element": "huo",
+  "required_technique": "tech_duanhu_gong",
+  "cost_key": "heavy",
+  "cost_qi": 45,
+  "cooldown_key": "heavy",
+  "cooldown_sec": 12.0,
+  "damage_formula_key": "formula_burst",
+  "damage_formula": {
+    "base": 12,
+    "scale": "realm_coeff",
+    "self_cost_qi": 0.15
+  },
+  "projectile": {
+    "speed": 0.7,
+    "gravity": 0.08,
+    "range": 16.0,
+    "pierce_count": 0
+  },
+  "aoe_radius_blocks": 3.0,
+  "effects": null,
+  "price": null
+}

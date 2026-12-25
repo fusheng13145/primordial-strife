@@ -1,0 +1,14 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "fanren",
+  "ordinal": 0,
+  "qi_max": 100,
+  "stage_count": 1,
+  "lifespan_years": 80,
+  "sit_rate": 0.5,
+  "unlocks": [],
+  "breakthrough_success_key": "bs_fanren_qili",
+  "tribulation": false,
+  "display_name_key": "realm.strife.fanren",
+  "disabled_by_placeholder": false
+}

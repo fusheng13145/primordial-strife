@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "LL"
+  ],
+  "key": {
+    "X": {
+      "item": "strife:item_xuantie"
+    },
+    "L": {
+      "item": "strife:item_lingshi"
+    }
+  },
+  "result": {
+    "id": "strife:item_xuanyu",
+    "count": 1
+  }
+}

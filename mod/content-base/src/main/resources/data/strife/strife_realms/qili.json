@@ -1,0 +1,18 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "qili",
+  "ordinal": 1,
+  "qi_max": 230,
+  "stage_count": 9,
+  "lifespan_years": 120,
+  "sit_rate": 0.8,
+  "unlocks": [
+    "meditation",
+    "spiritroot_panel",
+    "cultivation_panel"
+  ],
+  "breakthrough_success_key": "bs_qili_zhuji",
+  "tribulation": false,
+  "display_name_key": "realm.strife.qili",
+  "disabled_by_placeholder": false
+}

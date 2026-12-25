@@ -3,7 +3,9 @@ name: PR gates (docs/04 §8)
 on:
   pull_request:
   push:
-    branches: [main]
+    # `leyon` 是日常集成分支：单测只能在此与 main 上执行（docs/02 §4），
+    # 不列入触发分支就等于让合入 main 前的代码从没被测过。
+    branches: [main, leyon]
 
 permissions:
   contents: read
@@ -37,12 +39,21 @@ jobs:
         working-directory: mod
         run: ./gradlew build --no-daemon
 
+      # `git diff` only ever compares tracked paths, so a product that was never committed
+      # (new table row, or a whole new domain directory) leaves the diff empty and this gate
+      # stays green while the content is absent from the jar. Untracked paths must be scanned
+      # separately — this is the "CI 绿但没真跑" shape docs/04 §8 warns about.
       - name: DataGen freshness (docs/04 §5 / §6 "产物新鲜")
         working-directory: mod
         run: |
           ./gradlew :tools:datagen:run --no-daemon
+          untracked=$(git -C .. ls-files --others --exclude-standard -- mod/content-base)
           git -C .. diff --exit-code -- mod/content-base \
             || { echo "::error::generated content is stale — run ./gradlew :tools:datagen:run and commit the output"; exit 1; }
+          if [ -n "$untracked" ]; then
+            printf '::error::DataGen wrote files that are not committed:\n%s\n' "$untracked"
+            exit 1
+          fi
 
       - name: Content validator (docs/04 §6)
         working-directory: mod
@@ -78,6 +89,59 @@ jobs:
 
       # Gates not yet lit — each lights up with its own ticket, never with a stub that
       # reports success without checking anything (docs/06 §4: an unverified pass is a fail).
-      # - runServer headless smoke, clean jar 60s (docs/07)  -> A0-8
-      # - zh_cn key full coverage (docs/04 §4)               -> C1-1
+      # - validator 覆盖 docs/04 §6 八项中的 4 项（V-DUP / V-FRESH 含 content/ 源头 /
+      #   V-DAG 任务图 / V-REF 引用存在性第一期：unlock 词表 + NUMBERS 块键 +
+      #   known-placeholders 白名单）+ 子项族：V-RANGE 成长比与真相源数值域、V-TEXT、
+      #   V-PROB、price 非负。content/ 未合入（A0-7）时 NUMBERS 侧检查打印声明并跳过。
+      #   仍未实现：V-REF 第二期（item_/npc_/spell_ 引用，等注册表）、V-DSL。
+      #   step 摘要 checks=7（content/ 未合入）或 9（已合入）就是这个差距的读数。
+      # - content-base-X.Y.Z.zip 导出（docs/04 §9 热更通道）  -> 待立工单
       # Nightly (docs/04 §8): tick 采样 / 灵气场 chunk 生成耗时 / 丹方蒙特卡洛 10 万 / 2h 长跑 -> M2+
+
+  # docs/03 §7: "M0 起每个里程碑 CI 必须执行'纯净 jar 独立启动冒烟'（headless 开服 60s 无异常）".
+  # All assertions live in .github/scripts/server-smoke.sh — the same file the Windows box runs,
+  # so the gate is never "a shell block CI ran once and nobody read".
+  server-smoke:
+    name: 纯净服务端 jar headless 冒烟 (docs/03 §7, A0-8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Build the dedicated-server artifact
+        working-directory: mod
+        run: ./gradlew :platform:serverJar --no-daemon
+
+      - name: Install a clean NeoForge dedicated server
+        run: |
+          set -euo pipefail
+          nv=$(grep '^neoforge_version=' mod/gradle.properties | cut -d= -f2)
+          work="$RUNNER_TEMP/strife-server-smoke"
+          rm -rf "$work"
+          mkdir -p "$work"
+          curl -fsSLo "$work/installer.jar" \
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge/$nv/neoforge-$nv-installer.jar"
+          (cd "$work" && java -jar installer.jar --installServer > install.log 2>&1)
+          test -f "$work/run.sh"
+          # 生成物的可执行位不在本仓库手里，安装器给什么权限不确定；这里补上，避免"权限不足"
+          # 被读成"纯净 jar 起不来"。断言一条都没放松。
+          chmod +x "$work/run.sh"
+
+      - name: Boot it headless with only the strife server jar, 60s
+        run: |
+          set -euo pipefail
+          SMOKE_JAR="$(realpath mod/platform/build/libs/strife-server-*.jar)" \
+            bash .github/scripts/server-smoke.sh "$RUNNER_TEMP/strife-server-smoke" ./run.sh
+
+      - name: Upload the server log (evidence, not just a red/green badge)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-smoke-log
+          path: ${{ runner.temp }}/strife-server-smoke/server.log

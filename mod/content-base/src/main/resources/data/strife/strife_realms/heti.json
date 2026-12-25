@@ -1,0 +1,16 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "heti",
+  "ordinal": 7,
+  "qi_max": 30000,
+  "stage_count": 4,
+  "lifespan_years": 6000,
+  "sit_rate": 13.0,
+  "unlocks": [
+    "unlock_placeholder_2"
+  ],
+  "breakthrough_success_key": "bs_placeholder_high_2",
+  "tribulation": false,
+  "display_name_key": "realm.strife.heti",
+  "disabled_by_placeholder": true
+}

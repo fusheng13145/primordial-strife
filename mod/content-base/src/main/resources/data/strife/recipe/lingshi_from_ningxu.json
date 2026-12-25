@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "strife:item_ningxu"
+    }
+  },
+  "result": {
+    "id": "strife:item_lingshi",
+    "count": 1
+  }
+}

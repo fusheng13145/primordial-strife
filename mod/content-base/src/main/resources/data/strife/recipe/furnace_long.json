@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DSD",
+    "LWL"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "S": {
+      "item": "minecraft:stone_bricks"
+    },
+    "L": {
+      "item": "strife:item_lingshi"
+    },
+    "W": {
+      "item": "strife:item_wuse_shi"
+    }
+  },
+  "result": {
+    "id": "strife:furnace_long",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "dujie",
+  "ordinal": 8,
+  "qi_max": 67000,
+  "stage_count": 1,
+  "lifespan_years": 12000,
+  "sit_rate": 20.5,
+  "unlocks": [
+    "ascension"
+  ],
+  "breakthrough_success_key": "bs_dujie_ascend",
+  "tribulation": false,
+  "display_name_key": "realm.strife.dujie",
+  "disabled_by_placeholder": true
+}

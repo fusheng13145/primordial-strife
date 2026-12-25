@@ -1,0 +1,22 @@
+{
+  "@generated": "from tables/techniques.csv @ sha256:919e49af5ddc045ce6723635b3d7d69365ffca1c36e5983ea364ba134c39ff99",
+  "id": "tech_wanjian_gui",
+  "grade": "tian",
+  "element": "jin",
+  "required_realm": "jindan",
+  "required_stage": 1,
+  "required_spiritroot": [
+    "jin"
+  ],
+  "affinity_rule": "matched",
+  "qi_rate_ratio": 1.35,
+  "passives": null,
+  "grants_spells": null,
+  "faction": null,
+  "price": {
+    "item_id": "item_lingshi",
+    "count": 500
+  },
+  "source": "scroll",
+  "disabled_reason_key": null
+}

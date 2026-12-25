@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P",
+    "FL",
+    " P"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "L": {
+      "item": "strife:item_lingshi"
+    }
+  },
+  "result": {
+    "id": "strife:item_dunfu",
+    "count": 1
+  }
+}

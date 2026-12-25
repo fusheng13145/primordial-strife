@@ -1,0 +1,18 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "jindan",
+  "ordinal": 3,
+  "qi_max": 1180,
+  "stage_count": 4,
+  "lifespan_years": 400,
+  "sit_rate": 2.0,
+  "unlocks": [
+    "artifact_slot",
+    "item_refine",
+    "quest_line_ch1"
+  ],
+  "breakthrough_success_key": "bs_jindan_yuanying",
+  "tribulation": false,
+  "display_name_key": "realm.strife.jindan",
+  "disabled_by_placeholder": false
+}

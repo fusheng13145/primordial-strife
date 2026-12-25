@@ -1,0 +1,19 @@
+{
+  "@generated": "from tables/realm_decor.csv @ sha256:7800333e4d3798b080fb4d38447e8da5b270a3bb896f1f3f6d11a2dc1774426d",
+  "type": "minecraft:ore",
+  "config": {
+    "size": 8,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+    {
+    "state": {
+    "Name": "strife:block_qi_crystal"
+  },
+    "target": {
+    "predicate_type": "minecraft:block_match",
+    "block": "minecraft:end_stone"
+  }
+  }
+  ]
+  }
+}

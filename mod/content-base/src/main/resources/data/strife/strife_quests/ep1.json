@@ -1,0 +1,265 @@
+{
+  "@generated": "from tables/quests_ep1.csv @ sha256:feb24892f9d5765be3e887614760a99c674ba1d468fe7eb4ec192dd243a51069",
+  "id": "quest_ep1_market_intro_01",
+  "chapter": "ep1",
+  "quests": [
+    {
+    "id": "quest_ep1_market_intro_01",
+    "entry": true,
+    "prerequisites": [],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "talk",
+    "target": "npc_fangshi_zhang",
+    "count": 1,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 5,
+    "unlock_key": null
+  },
+    {
+    "type": "flag",
+    "id": "fac_yuelai:ep1:market_known",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": [
+    {
+    "faction_id": "fac_yuelai",
+    "delta": 2
+  }
+  ],
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "no",
+    "hidden": false,
+    "price_reward": null
+  },
+    {
+    "id": "quest_ep1_bounty_tier1_01",
+    "entry": false,
+    "prerequisites": [
+    "quest_ep1_market_intro_01"
+  ],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "kill",
+    "target": "",
+    "count": 5,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 6,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_duanhu_gong",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": null,
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "re-arm",
+    "hidden": false,
+    "price_reward": null
+  },
+    {
+    "id": "quest_ep1_bounty_tier2_01",
+    "entry": false,
+    "prerequisites": [
+    "quest_ep1_bounty_tier1_01"
+  ],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "kill",
+    "target": "",
+    "count": 8,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 10,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_jinsha_jue",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": null,
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "re-arm",
+    "hidden": false,
+    "price_reward": null
+  },
+    {
+    "id": "quest_ep1_bounty_tier3_01",
+    "entry": false,
+    "prerequisites": [
+    "quest_ep1_bounty_tier2_01"
+  ],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "kill",
+    "target": "",
+    "count": 12,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 25,
+    "unlock_key": null
+  },
+    {
+    "type": "flag",
+    "id": "fac_yuelai:ep1:famous",
+    "count": null,
+    "unlock_key": null
+  },
+    {
+    "type": "technique",
+    "id": "tech_houtu_gong",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": [
+    {
+    "faction_id": "fac_yuelai",
+    "delta": 5
+  }
+  ],
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "re-arm",
+    "hidden": false,
+    "price_reward": null
+  },
+    {
+    "id": "quest_ep1_first_deal_01",
+    "entry": false,
+    "prerequisites": [
+    "quest_ep1_market_intro_01"
+  ],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "collect",
+    "target": "item_ningxu",
+    "count": 3,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 4,
+    "unlock_key": null
+  },
+    {
+    "type": "flag",
+    "id": "fac_yuelai:ep1:first_deal",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": [
+    {
+    "faction_id": "fac_yuelai",
+    "delta": 3
+  }
+  ],
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "no",
+    "hidden": false,
+    "price_reward": null
+  },
+    {
+    "id": "quest_ep1_rumor_01",
+    "entry": false,
+    "prerequisites": [
+    "quest_ep1_first_deal_01"
+  ],
+    "objectives": [
+    {
+    "id": "1",
+    "type": "talk",
+    "target": "npc_yuelai_deng",
+    "count": 1,
+    "optional": false
+  }
+  ],
+    "conditions": null,
+    "rewards": [
+    {
+    "type": "item",
+    "id": "item_lingshi",
+    "count": 3,
+    "unlock_key": null
+  },
+    {
+    "type": "flag",
+    "id": "fac_yuelai:ep1:channel_open",
+    "count": null,
+    "unlock_key": null
+  }
+  ],
+    "reputation_delta": [
+    {
+    "faction_id": "fac_yuelai",
+    "delta": 3
+  }
+  ],
+    "causality": null,
+    "timer": null,
+    "fail_goto": null,
+    "flags_set": null,
+    "repeatable": "no",
+    "hidden": false,
+    "price_reward": null
+  }
+  ]
+}

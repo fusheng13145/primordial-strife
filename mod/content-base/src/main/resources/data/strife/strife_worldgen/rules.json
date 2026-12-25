@@ -1,0 +1,46 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "world_rules",
+  "world": {
+    "ambient_qi_min": 0.5,
+    "ambient_qi_max": 2.0,
+    "ambient_region_chunks": 16,
+    "ambient_refine_weight": 0.25,
+    "ore_drop_weights": {
+    "common": 70,
+    "rare": 25,
+    "spirit": 5
+  },
+    "upper_qi_min": 1.5,
+    "upper_qi_max": 3.0,
+    "miji_qi_min": 2.5,
+    "miji_qi_max": 3.5,
+    "beast_loot_rolls": 3,
+    "herb_grass_drop_prob": {
+    "item_ningxu": 0.12,
+    "item_duanxue": 0.05,
+    "item_hanshi_cao": 0.03,
+    "item_zijin_hua": 0.03,
+    "item_baiyu_guo": 0.03,
+    "item_qingxin_lan": 0.03,
+    "item_yaodan": 0.01,
+    "item_yuejian": 0.04
+  },
+    "secret_realm_herb_drop_prob": {
+    "item_tianguo": 0.04,
+    "item_xuelian": 0.06,
+    "item_yaodan": 0.02,
+    "item_longxue": 0.05
+  },
+    "fires_crystal_cooldown_sec": 60,
+    "fires_crystal_weights": {
+    "none": 40,
+    "fire_mu": 24,
+    "fire_dixin": 18,
+    "fire_xuanbing": 12,
+    "fire_chiyan": 4,
+    "fire_jiuyou": 1.5,
+    "fire_taiyang": 0.5
+  }
+  }
+}

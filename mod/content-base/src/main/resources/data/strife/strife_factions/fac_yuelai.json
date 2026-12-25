@@ -1,0 +1,10 @@
+{
+  "@generated": "from tables/factions.csv @ sha256:48d74e05361a6c768b8680d98c51bdd065c2a93b54221fb59e00c00df8b828fa",
+  "id": "fac_yuelai",
+  "display_name_key": "faction.strife.fac_yuelai",
+  "alignment": "neutral",
+  "home_region": "qi_wenjiang",
+  "relations": {
+    "fac_qingshi": 10
+  }
+}

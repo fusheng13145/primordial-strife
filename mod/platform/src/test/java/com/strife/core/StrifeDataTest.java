@@ -47,7 +47,9 @@ class StrifeDataTest {
                 8,
                 9,
                 Integer.MAX_VALUE,
-                12000L * StrifeData.TICKS_PER_YEAR,
+                // 12000 年 × 24000 刻/年（NUMBERS §4 的口径）：本用例只关心"把字段撑到最大"，
+                // 换算率的真值由 StrifeCoreRules 从 DataGen 产物读，不在这条断言的责任范围内。
+                12000L * 24000L,
                 -1L,
                 4,
                 0b11111,
@@ -100,6 +102,7 @@ class StrifeDataTest {
         assertEquals("", migrated.affiliation());
         assertEquals(Map.of(), migrated.reputation());
         assertEquals(0L, migrated.lifespanTicks());
+        assertEquals(QuestProgress.EMPTY, migrated.quests(), "缺 quests 字段必须回落到空进度");
     }
 
     @Test
@@ -129,5 +132,26 @@ class StrifeDataTest {
         assertEquals(base.dataVersion(), updated.dataVersion());
         assertEquals(base.flags(), updated.flags());
         assertEquals(base.reputation(), updated.reputation());
+    }
+
+    @Test
+    @DisplayName("任务进度随聚合对象完整往返，withQi/withReputation 均不得碰它")
+    void questProgressSurvivesUnrelatedWithers() {
+        QuestProgress progress =
+                new QuestProgress(
+                        java.util.Set.of("quest_prologue_herb_pick_01"),
+                        Map.of("quest_prologue_herb_pick_01", Map.of("collect", 3L)),
+                        java.util.Set.of("quest_ch1_pingcang_survey_01"),
+                        java.util.Set.of("quest_scaffold_talk_done"));
+        StrifeData base = saturated().withQuests(progress);
+
+        // 带 quest 进度的聚合对象完整往返（07 §4"做完的任务登录后回来又要重做"是这条用例要绝杀的故障）
+        assertEquals(progress, decode(encode(base)).quests());
+
+        // 无关 wither 不得清空任务进度：奖励发放（grantQi→withQi、addReputation→withReputation）
+        // 都发生在一个有进度的玩家身上，清空即玩家任务白做
+        assertEquals(progress, base.withQi(1).quests());
+        assertEquals(progress, base.withReputation(Map.of("faction_sect_qingxin", 5)).quests());
+        assertEquals(progress, base.withFlags(0L).quests());
     }
 }

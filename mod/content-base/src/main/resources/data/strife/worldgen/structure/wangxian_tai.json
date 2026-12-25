@@ -1,0 +1,10 @@
+{
+  "@generated": "from tables/structures.csv @ sha256:8329c14311430e698b2187626e2d1638e5c7160bd1e90aa19fb521fa20add844",
+  "type": "strife:wangxian_tai",
+  "biomes": [
+    "strife:upper_realm_biome"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

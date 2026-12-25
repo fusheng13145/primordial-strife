@@ -1,0 +1,17 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "huashen",
+  "ordinal": 5,
+  "qi_max": 6000,
+  "stage_count": 4,
+  "lifespan_years": 1500,
+  "sit_rate": 5.1,
+  "unlocks": [
+    "soul_scan",
+    "upper_realm_gate"
+  ],
+  "breakthrough_success_key": "bs_huashen_placeholder",
+  "tribulation": false,
+  "display_name_key": "realm.strife.huashen",
+  "disabled_by_placeholder": false
+}

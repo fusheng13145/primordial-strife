@@ -1,0 +1,33 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "core_rules",
+  "limits": {
+    "growth_ratio_min": 1.8,
+    "growth_ratio_max": 2.5,
+    "success_rate_min": 0.0,
+    "success_rate_max": 1.0,
+    "lifespan_monotonic": "true",
+    "attachment_budget_bytes": 2048,
+    "chunk_gen_budget_ms": 2,
+    "spell_latency_budget_ms": 100,
+    "sync_packets_per_sec_idle": 5,
+    "sync_payload_max_bytes": 32768,
+    "sync_full_resync_sec": 30,
+    "intent_args_max_bytes": 4096
+  },
+  "rate_limits": {
+    "cast_per_sec": 5,
+    "sit_per_sec": 2,
+    "quest_per_sec": 2,
+    "artifact_per_sec": 5,
+    "breakthrough_per_min": 6,
+    "panel_per_sec": 4,
+    "craft_per_sec": 2,
+    "market_per_sec": 5,
+    "auction_per_sec": 5,
+    "blackmarket_per_sec": 5
+  },
+  "derived": {
+    "ticks_per_year": 24000
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "@generated": "from tables/techniques.csv @ sha256:919e49af5ddc045ce6723635b3d7d69365ffca1c36e5983ea364ba134c39ff99",
+  "id": "tech_qingxin_jue",
+  "grade": "xuan",
+  "element": "mu",
+  "required_realm": "qili",
+  "required_stage": 1,
+  "required_spiritroot": [
+    "mu"
+  ],
+  "affinity_rule": "matched",
+  "qi_rate_ratio": 1.15,
+  "passives": null,
+  "grants_spells": null,
+  "faction": "fac_qingshi",
+  "price": {
+    "item_id": "item_lingshi",
+    "count": 30
+  },
+  "source": "inherit",
+  "disabled_reason_key": null
+}

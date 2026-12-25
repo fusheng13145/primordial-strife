@@ -1,0 +1,15 @@
+{
+  "@generated": "from tables/structures.csv @ sha256:8329c14311430e698b2187626e2d1638e5c7160bd1e90aa19fb521fa20add844",
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1206,
+    "separation": 16,
+    "spacing": 64
+  },
+  "structures": [
+    {
+    "structure": "strife:wangxian_tai",
+    "weight": 1
+  }
+  ]
+}

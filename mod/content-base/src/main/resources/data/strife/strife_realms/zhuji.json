@@ -1,0 +1,18 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "zhuji",
+  "ordinal": 2,
+  "qi_max": 520,
+  "stage_count": 4,
+  "lifespan_years": 200,
+  "sit_rate": 1.25,
+  "unlocks": [
+    "technique_equip",
+    "spell_cast",
+    "pill_crafting"
+  ],
+  "breakthrough_success_key": "bs_zhuji_jindan",
+  "tribulation": false,
+  "display_name_key": "realm.strife.zhuji",
+  "disabled_by_placeholder": false
+}

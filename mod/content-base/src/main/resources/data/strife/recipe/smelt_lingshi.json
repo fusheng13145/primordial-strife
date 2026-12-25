@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "strife:block_ore_lingyu"
+  },
+  "result": {
+    "id": "strife:item_lingshi",
+    "count": 1
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

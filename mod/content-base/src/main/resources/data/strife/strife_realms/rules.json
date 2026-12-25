@@ -1,0 +1,112 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "realm_rules",
+  "breakthrough": {
+    "bs_fanren_qili": {
+    "base": 0.95,
+    "fail_step": 0.0,
+    "floor": 0.95
+  },
+    "bs_qili_zhuji": {
+    "base": 0.9,
+    "fail_step": -0.05,
+    "floor": 0.4
+  },
+    "bs_zhuji_jindan": {
+    "base": 0.85,
+    "fail_step": -0.05,
+    "floor": 0.4
+  },
+    "bs_jindan_yuanying": {
+    "base": 0.75,
+    "fail_step": -0.05,
+    "floor": 0.4
+  },
+    "bs_yuanying_huashen": {
+    "base": 0.65,
+    "fail_step": -0.05,
+    "floor": 0.4
+  },
+    "bs_huashen_placeholder": {
+    "base": 0.55,
+    "fail_step": -0.05,
+    "floor": 0.4
+  },
+    "bs_placeholder_high_1": {
+    "base": 0.45,
+    "fail_step": -0.05,
+    "floor": 0.35
+  },
+    "bs_placeholder_high_2": {
+    "base": 0.35,
+    "fail_step": -0.05,
+    "floor": 0.3
+  },
+    "bs_dujie_ascend": {
+    "base": 0.25,
+    "fail_step": -0.05,
+    "floor": 0.2
+  }
+  },
+  "breakthrough_cost": {
+    "qi_reset_ratio_min": 0.6,
+    "qi_reset_ratio_max": 0.8,
+    "tribulation_debuff_key": "debuff_heavy_wound",
+    "debuff_all_stat_delta": -0.3,
+    "debuff_duration_sec": 1800,
+    "tribulation_drop_radius": 16
+  },
+  "meditation": {
+    "interrupt_progress_keep": 0.9,
+    "interrupt_cooldown_sec": 30,
+    "tick_interval_ticks": 40,
+    "offline_gain_allowed": "false",
+    "interrupt_move_sqr": 4.0E-4
+  },
+  "spiritroot": {
+    "quality_tier_1": 1.4,
+    "quality_tier_2": 1.2,
+    "quality_tier_3": 0.95,
+    "quality_tier_4": 0.7,
+    "affinity_matched": 1.25,
+    "affinity_neutral": 1.0,
+    "affinity_conflict": 0.6,
+    "roll_weights": {
+    "tier_1": 2,
+    "tier_2": 8,
+    "tier_3": 25,
+    "tier_4": 65
+  }
+  },
+  "lifespan": {
+    "seconds_per_year": 1200,
+    "seconds_per_year_sitting": 1200,
+    "limit_recovery_pill_key": "pill_yanshou",
+    "dasheng_realm_drop_stages": 1,
+    "dasheng_reset_years_ratio": 0.05,
+    "dasheng_debuff_key": "debuff_weak"
+  },
+  "sect": {
+    "rank_neimen": 30,
+    "rank_zhenchuan": 60
+  },
+  "seclusion": {
+    "shichen_ticks": 12000,
+    "max_shichen": 12,
+    "safety_radius": 8
+  },
+  "shenshi": {
+    "max_base": 10,
+    "max_per_ordinal": 5,
+    "regen_per_minute": 1,
+    "sense_cost": 3,
+    "sense_radius": 24
+  },
+  "heart_demon": {
+    "trigger_chance": 0.2,
+    "qi_rate_penalty": 0.15,
+    "duration_sec": 600,
+    "cleanse_pill_key": "pill_wugou",
+    "max_stacks": 3
+  }
+}

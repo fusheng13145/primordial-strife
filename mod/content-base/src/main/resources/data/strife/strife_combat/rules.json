@@ -1,0 +1,77 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "combat_rules",
+  "combat": {
+    "realm_coeff": {
+    "fanren": 1.0,
+    "qili": 1.5,
+    "zhuji": 2.4,
+    "jindan": 4.0,
+    "yuanying": 7.0,
+    "huashen": 12.0,
+    "lianxu": 20.0,
+    "heti": 33.0,
+    "dujie": 55.0
+  },
+    "formula_basic": {
+    "base": 6,
+    "scale": "realm_coeff"
+  },
+    "formula_pierce": {
+    "base": 4,
+    "scale": "realm_coeff",
+    "pen": 0.5
+  },
+    "formula_burst": {
+    "base": 12,
+    "scale": "realm_coeff",
+    "self_cost_qi": 0.15
+  },
+    "technique_proficiency_per_tier": 100,
+    "technique_proficiency_bonus_per_tier": 0.05,
+    "technique_proficiency_cap": 0.2,
+    "beast_taming_max_health_ratio": 0.35,
+    "beast_taming_chance": 0.6,
+    "spell_cost_qi": {
+    "light": 6,
+    "medium": 18,
+    "heavy": 45
+  },
+    "spell_cooldown_sec": {
+    "light": 1.0,
+    "medium": 4.0,
+    "heavy": 12.0
+  },
+    "artifact_cooldown_sec": 20,
+    "beast_health": 20.0,
+    "beast_attack": 3.0,
+    "beast_speed": 0.3,
+    "beast_follow_range": 16.0,
+    "artifact_bonus_fan": {
+    "attack_pct": 0.05,
+    "health_flat": 0.0
+  },
+    "artifact_bonus_di": {
+    "attack_pct": 0.1,
+    "health_flat": 1.0
+  },
+    "artifact_bonus_tian": {
+    "attack_pct": 0.2,
+    "health_flat": 2.0
+  },
+    "tier_of_fan": "fa",
+    "tier_of_di": "fa_bao",
+    "tier_of_tian": "ling_bao",
+    "tier_multiplier": {
+    "fa": 1.0,
+    "fa_bao": 1.5,
+    "ling_bao": 2.0,
+    "xian_qi": 3.0
+  }
+  },
+  "talisman": {
+    "substitute_health": 1.0,
+    "escape_cooldown_sec": 30,
+    "escape_place": "qi_fangshi"
+  }
+}

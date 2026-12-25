@@ -1,0 +1,11 @@
+id,dimension,name,x,y,z,radius,qi_scale,chapter,_note
+qi_luoxia,minecraft:overworld,落霞山麓,256,70,256,320,0.9,prologue,序章舞台：小宗门 + 山脚药农聚落，练气–筑基规模（LORE §4）
+qi_wenjiang,minecraft:overworld,文津渡,-512,64,-512,256,0.6,ch1,散修渡口与消息集散地，第一章开场（LORE §4）
+qi_shiguo,minecraft:overworld,石过滩,512,64,256,256,0.7,ch1,灵脉改道后的衰败冲突现场（LORE §4）
+qi_yunmeng,minecraft:overworld,云梦泽外围,0,64,1024,384,1.4,ch2,五行灵珠探索区（LORE §4；主题 04 §3）
+qi_taixu,minecraft:overworld,太虚干脉,-1024,80,-1024,448,2.0,,大宗门核心区，M4 仅远处可见山门轮廓（LORE §4）
+qi_fangshi,minecraft:overworld,文津坊市,-448,64,-560,192,1.0,ep1,EP1 商圈：文津渡北岸的坊市聚落（ADR-032；灵气中性 1.0）
+qi_dongfu,minecraft:overworld,青石洞府,320,80,300,96,1.6,ep1,洞府（EP1，ADR-036 ④）：青石观后山私有洞天，灵气浓于山麓（灵田子地点随灵植批）
+qi_lingtian,minecraft:overworld,青石灵田,340,78,320,64,1.3,ep1,灵田（EP1）：洞府向阳坡的药圃（采集增益随灵植批）
+qi_miji_entry,minecraft:overworld,秘境入口,-256,80,-768,128,1.2,ep2,秘境维度入口（EP2，ADR-036 ⑨；方位文津渡西北远处山地）
+qi_trial_altar,strife:miji_realm,试炼台,8,90,8,16,1.5,ep2,心性试炼台（秘境出生台地——右键开启 120 秒坚守，SURVIVE 唯一推进口；y 为名义值，落位器按地表取高 [拟]）

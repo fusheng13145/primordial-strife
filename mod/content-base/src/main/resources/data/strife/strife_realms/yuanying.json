@@ -1,0 +1,18 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "id": "yuanying",
+  "ordinal": 4,
+  "qi_max": 2650,
+  "stage_count": 4,
+  "lifespan_years": 800,
+  "sit_rate": 3.2,
+  "unlocks": [
+    "tribulation",
+    "sect_join",
+    "ambient_qi_affinity"
+  ],
+  "breakthrough_success_key": "bs_yuanying_huashen",
+  "tribulation": true,
+  "display_name_key": "realm.strife.yuanying",
+  "disabled_by_placeholder": false
+}

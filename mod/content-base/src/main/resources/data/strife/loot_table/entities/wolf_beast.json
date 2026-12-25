@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "strife:item_yaocai"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "strife:item_yaodan",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "strife:item_yaocai",
+          "weight": 3
+        }
+      ]
+    }
+  ]
+}

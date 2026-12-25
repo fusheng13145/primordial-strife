@@ -1,0 +1,11 @@
+id,element,required_technique,cost_key,cooldown_key,damage_formula_key,projectile,aoe_radius_blocks,effects,price,_note
+spell_prologue_huodan,huo,tech_duanhu_gong,light,light,formula_basic,speed=0.8;gravity=0.03;range=20;pierce_count=0,0,,,C1-1 初稿 火弹术 弹道数值为拟稿占位
+spell_prologue_jinren,jin,tech_jinsha_jue,medium,medium,formula_pierce,speed=1.2;gravity=0;range=24;pierce_count=1,,,item_id=item_lingshi;count=60,C1-1 初稿 金刃术 卷轴可售
+spell_prologue_tubi,tu,tech_houtu_gong,medium,heavy,formula_basic,,3,,,C1-1 初稿 土壁术 自身施放无弹道（以施法者为中心半径 3 格范围土系震击，非弹道效果契约）
+spell_xuanyu_ren,jin,tech_xuanyu_jue,medium,medium,formula_pierce,speed=1.2;gravity=0;range=24;pierce_count=1,,,item_id=item_lingshi;count=50,W4证明-新增玄玉刃 玄玉诀配套金系穿透法术 验证spells域管线零逻辑改动
+spell_ep1_feijian,jin,tech_jinsha_jue,medium,medium,formula_pierce,speed=1.4;gravity=0;range=30;pierce_count=2,0,,,飞剑术（EP1，ADR-036 ③）：金系穿透双目标中距剑气——走既有弹道通道零新机制；御剑飞行后置（客户端表现重）
+spell_ep1_shuijian,shui,tech_renshui_zhenjie,medium,medium,formula_pierce,speed=1.1;gravity=0.01;range=26;pierce_count=1,,,item_id=item_lingshi;count=80,C1-1 初稿 水箭术 壬水真解配套 水系首法术
+spell_ep1_mufeng,mu,tech_qingxin_jue,light,light,formula_basic,speed=0.9;gravity=0.05;range=18;pierce_count=0,,,,C1-1 初稿 木风术 清心诀配套 木系首法术
+spell_ep1_huoyu,huo,tech_duanhu_gong,heavy,heavy,formula_burst,speed=0.7;gravity=0.08;range=16;pierce_count=0,3,,,C1-1 初稿 火雨术 火系爆发 AOE 半径 3
+spell_ep1_tuciyin,tu,tech_houtu_gong,medium,medium,formula_pierce,speed=1.0;gravity=0.02;range=22;pierce_count=1,,,item_id=item_lingshi;count=55,C1-1 初稿 土刺引 土系穿透
+spell_ep1_leiyin,jin,tech_jinsha_jue,heavy,heavy,formula_burst,speed=1.0;gravity=0;range=20;pierce_count=0,2,,,C1-1 初稿 雷引术 金系爆发 AOE 半径 2

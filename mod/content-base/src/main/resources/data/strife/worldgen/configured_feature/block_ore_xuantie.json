@@ -1,0 +1,19 @@
+{
+  "@generated": "from tables/ores.csv @ sha256:57f0b4e330a5398b9bd7926c82efc00ae8de701d8bfcc54e4035a0163e394066",
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 8,
+    "targets": [
+    {
+    "state": {
+    "Name": "strife:block_ore_xuantie"
+  },
+    "target": {
+    "predicate_type": "minecraft:tag_match",
+    "tag": "minecraft:stone_ore_replaceables"
+  }
+  }
+  ]
+  }
+}

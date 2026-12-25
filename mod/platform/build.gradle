@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
     id 'java'
     id 'strife.conventions'
@@ -7,6 +9,22 @@ plugins {
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// docs/04 §1 "构建进 jar" / §9 内置内容: content-base is where DataGen writes and this jar is
+// what ships. Nothing else bridges the two — without this srcDir the generated JSON sits in a
+// module no one depends on, so "填表 → 进游戏" is false while datagen, the drift gate and the
+// validator all stay green (docs/04 §8: 看起来绿其实没跑).
+// It also fixes the dev runs: `mods { strife { sourceSet sourceSets.main } }` below publishes
+// this source set's resources to runClient/runServer/runData.
+def contentResources = project(':content-base').file('src/main/resources')
+
+sourceSets {
+    main {
+        resources {
+            srcDir contentResources
+        }
     }
 }
 
@@ -38,16 +56,40 @@ neoForge {
 }
 
 dependencies {
+    // P1-11/12（ADR-028 ③）：依赖已接线但【阻塞于本机代理截断二进制下载】（2026-11-01 实证：
+    // blamejared 元数据可达、jar 拉取截断；maven.neoforged.net 拒连；本机无启动器缓存）。
+    // 解锁步骤：①按 maven 布局把两个 jar 放进 mod/vendor/（路径见 gradle.properties 版本号）
+    // ②解开下面两行 ③在 mod/ 下跑 gradle :platform:compileJava。
+    // compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${providers.gradleProperty('jei_version').get()}"
+    // compileOnly "vazkii.patchouli:Patchouli:${providers.gradleProperty('patchouli_version').get()}"
     testImplementation "org.junit.jupiter:junit-jupiter:${providers.gradleProperty('junit_version').get()}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // 测试 JVM 的工作目录由 moddev 决定，不等于模块目录；边界守卫按项目根定位源文件。
+    systemProperty 'strife.projectDir', projectDir.absolutePath
 }
 
 jar {
     archiveBaseName = providers.gradleProperty('mod_id')
+}
+
+// docs/03 §7 纯净服务端 jar (A0-8). The exclusion patterns are deliberately in place before the
+// first client-only class exists, so clientfx gets stripped by default rather than by someone
+// remembering to add a filter later. They match nothing today: the platform module only has
+// com.strife.core, and the 分侧 ModEntrypoint half of 03 §7 is core work (docs/06 禁区) that
+// needs no build-side change until clientfx lands — verified by the CI headless smoke, which
+// boots this artifact on a dedicated server (log line: "Service=ModLauncher Env=SERVER").
+tasks.register('serverJar', Jar) {
+    group = 'build'
+    description = 'Dedicated-server artifact: platform output with client-only packages excluded (docs/03 §7).'
+    archiveBaseName = "${providers.gradleProperty('mod_id').get()}-server"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.main.output
+    exclude 'com/strife/clientfx/**'
+    exclude 'assets/strife/clientfx/**'
 }
 
 processResources {
@@ -59,8 +101,52 @@ processResources {
             minecraft_version: providers.gradleProperty('minecraft_version').get(),
             neoforge_loader_range: providers.gradleProperty('neoforge_loader_range').get(),
             neoforge_version: providers.gradleProperty('neoforge_version').get(),
+            patchouli_version_range: providers.gradleProperty('patchouli_version_range').get(),
+            jei_version_range: providers.gradleProperty('jei_version_range').get(),
             java_version: providers.gradleProperty('java_version').get())
     filesMatching('META-INF/neoforge.mods.toml') {
         expand(inputs.properties)
     }
+}
+
+// The srcDir above is the only thing that makes generated content ship, and dropping it changes
+// no other outcome: DataGen still writes, the drift gate still compares tracked files, the
+// validator still reads the resources directory. So the pipeline would stay green while the jar
+// has no content in it. This asserts the last mile instead of assuming it.
+tasks.register('checkContentBundled') {
+    group = 'verification'
+    description = 'Fails if a content-base resource is absent from a shipped platform jar (docs/04 §1, §8).'
+    def artifacts = [
+            jar      : tasks.named('jar', Jar).flatMap { it.archiveFile },
+            serverJar: tasks.named('serverJar', Jar).flatMap { it.archiveFile }
+    ]
+    dependsOn artifacts.values()
+    doLast {
+        def onDisk = new TreeSet<String>()
+        if (contentResources.exists()) {
+            contentResources.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    onDisk << contentResources.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                }
+            }
+        }
+        artifacts.each { name, provider ->
+            def inJar = new HashSet<String>()
+            new ZipFile(provider.get().asFile).withCloseable { zip ->
+                zip.entries().each { inJar << it.name }
+            }
+            def missing = onDisk.findAll { !inJar.contains(it) }
+            if (!missing.isEmpty()) {
+                throw new GradleException(
+                        ":platform:${name} does not ship generated content: " + missing +
+                        " — content-base is not wired into sourceSets.main.resources (docs/04 §1) " +
+                        "or the jar task filters it out")
+            }
+        }
+        logger.lifecycle("checkContentBundled: ${onDisk.size()} content file(s) present in jar and serverJar")
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'checkContentBundled'
 }

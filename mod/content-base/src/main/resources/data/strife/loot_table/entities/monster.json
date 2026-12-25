@@ -1,0 +1,15 @@
+{
+  "@generated": "from content/NUMBERS.md @ sha256:369cd72c13c100d4cf52d63586b2fbad9f12819f278d8f9afa62ad6da684f4f4",
+  "type": "minecraft:entity",
+  "pools": [
+    {
+    "rolls": 3,
+    "entries": [
+    {
+    "type": "minecraft:item",
+    "name": "strife:item_yaocai"
+  }
+  ]
+  }
+  ]
+}

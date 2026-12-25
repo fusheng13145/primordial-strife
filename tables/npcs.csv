@@ -1,0 +1,7 @@
+id,dimension,place,x,z,_note
+npc_qingshi_zhizhi,minecraft:overworld,qi_luoxia,258,252,石执事：落霞山麓·青石观山门前（序章 #1 引导 / #6 旧事）
+npc_yaonong_su,minecraft:overworld,qi_luoxia,238,268,苏药农：山脚药棚（序章 #4 交付）
+npc_taishang_wu,minecraft:overworld,qi_luoxia,272,244,吴长老：青石观内（序章 #10 择宗）
+npc_yuelai_deng,minecraft:overworld,qi_wenjiang,-508,-516,挑灯人：文津渡渡口灯棚（ch1 主线 offer 对话 / 告别节点；STORY §5）
+npc_fangshi_zhang,minecraft:overworld,qi_fangshi,-452,-556,坊市牙人张：文津坊市牙人（EP1 /strife market 摊位主；E3）
+npc_miji_guardian,minecraft:overworld,qi_miji_entry,-260,-772,秘境守护者·玄（EP2 传承考验引导人，古修遗灵）
