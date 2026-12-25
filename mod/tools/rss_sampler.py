@@ -12,7 +12,7 @@ import time
 SAMPLES = 13
 INTERVAL_SEC = 600  # 10 分钟
 
-OUT = r"C:\Users\ASUS\Desktop\Ucode\backend-project\玄黄劫争\Primordial Strife\deliverables\artifacts\p1-18-采样记录.csv"
+OUT = r"C:\Users\ASUS\Desktop\Ucode\backend-project\玄黄劫争\primordial-strife\deliverables\artifacts\p1-18-采样记录.csv"
 
 PS_SCRIPT = (
     "Get-Process java -ErrorAction SilentlyContinue | "
